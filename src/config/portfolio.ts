@@ -47,7 +47,7 @@ export const work = [
     place: "Teknonics / MathProject Canada",
     role: "AI Automation Architect",
     when: "May 2024 to now",
-    text: "Built Copilot Studio agents that track assignments and message parents when a grade drops, plus the Power Platform tools around them.",
+    text: "Meet with clients to find out what they need, then build it. Mostly AI agents in Copilot Studio, plus apps and automations in Power Platform.",
   },
   {
     place: "Tutor Doctor",
@@ -59,7 +59,7 @@ export const work = [
     place: "Brookfield Renewable",
     role: "IT Analyst, End User Services",
     when: "May to August 2026",
-    text: "Wrote PowerShell scripts that rolled out policies and reported on more than 4,000 devices, and helped get them ready for Windows 11 with Intune, Entra ID and SCCM.",
+    text: "Worked with the systems admins to manage more than 4,000 devices and get them ready for Windows 11, using PowerShell and Microsoft Azure.",
   },
   {
     place: "Linguistic Neurodiversity Lab, Carleton",
