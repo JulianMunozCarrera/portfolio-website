@@ -33,5 +33,5 @@ Next.js, React, TypeScript, Three.js, GSAP
 - Brain scan: BraTS 2024
 - Goal tracking data: Last Row
 - Electricity data: IESO
-- Music: Enter Sandman by Metallica
+- Music: Enter Sandman (Metallica)
 - Guitar notes: [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) (CC BY 3.0), tuned and trimmed
