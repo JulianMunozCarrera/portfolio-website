@@ -17,7 +17,7 @@ export default function RubatoPage() {
       <h1 className="for-readers">Rubato by {me.name}</h1>
       <RubatoProject />
       <p className="back">
-        Made by {me.name}. <Link href="/">See everything else</Link>
+        <Link href="/">See everything else</Link>
       </p>
     </main>
   );
