@@ -23,6 +23,7 @@ export const skyFragment = /* glsl */ `
   varying vec2 vUv;
   uniform float uMorning;
   uniform float uSunY;
+  uniform float uDusk;
   uniform float uTime;
   uniform float uBeat;
   ${NOISE}
@@ -30,6 +31,9 @@ export const skyFragment = /* glsl */ `
     vec2 p = (vUv - vec2(0.5, 0.5)) * vec2(2.0, 1.0) * 4.0;
     float d = length((p - vec2(0.0, uSunY)) * vec2(0.62, 1.0));
     d += (noise(p * vec2(1.4, 7.0) + uTime * 0.02) - 0.5) * 0.07;
+
+    // Keep the sky above the sun dark while light text is over it
+    d += uDusk * smoothstep(0.08, 0.32, p.y - uSunY) * 0.7;
 
     // Each note sends a ring of light out of the sun
     d *= 1.0 - uBeat * 0.16;
@@ -91,23 +95,67 @@ export const woodFragment = /* glsl */ `
   }
 `;
 
-// Water under the neck
+// Water that reflects the sky, the mountains and the name
 export const waterFragment = /* glsl */ `
   varying vec3 vWorld;
+  uniform sampler2D uMirror;
+  uniform vec2 uPixels;
+  uniform float uHorizon;
   uniform float uBeat;
   uniform float uMorning;
   uniform float uTime;
   ${NOISE}
   void main() {
     float distance = length(cameraPosition - vWorld);
-    float wave = noise(vec2(vWorld.x * 0.05, vWorld.z * 0.16 + uTime * 0.5));
-    wave = wave * 0.6 + noise(vec2(vWorld.x * 0.14, vWorld.z * 0.5 - uTime * 0.7)) * 0.4;
-    vec3 deep = mix(vec3(0.05, 0.016, 0.045), vec3(0.42, 0.50, 0.70), uMorning);
-    vec3 warm = mix(vec3(0.86, 0.29, 0.07), vec3(1.0, 0.82, 0.66), uMorning);
-    float glow = exp(-abs(vWorld.x) / (60.0 + distance * 0.35));
-    float amount = smoothstep(60.0, 1300.0, distance) * (0.25 + glow) * (0.45 + wave) * (1.0 + uBeat * 0.7);
-    vec3 color = mix(deep, warm, clamp(amount, 0.0, 1.0));
+    vec2 screen = gl_FragCoord.xy / uPixels;
+    float below = max(0.0, uHorizon - screen.y);
+
+    // Ripples get bigger closer to the camera
+    float wave = noise(vec2(vWorld.x * 0.035, vWorld.z * 0.11 + uTime * 0.55));
+    float small = noise(vec2(vWorld.x * 0.12, vWorld.z * 0.42 - uTime * 0.9));
+    float ripple = (wave - 0.5) * 0.7 + (small - 0.5) * 0.5;
+    vec2 look = vec2(screen.x + ripple * (0.006 + below * 0.13), uHorizon + below * 1.12 + ripple * (0.012 + below * 0.3));
+    vec3 seen = texture2D(uMirror, clamp(look, 0.001, 0.999)).rgb;
+
+    vec3 deep = mix(vec3(0.045, 0.012, 0.035), vec3(0.36, 0.45, 0.68), uMorning);
+    float shallow = exp(-below * 3.4);
+    vec3 color = mix(deep, seen * vec3(0.92, 0.84, 0.88), clamp(shallow * (0.72 + ripple * 0.5), 0.0, 0.9));
+
+    // Broken line of sunlight
+    float path = exp(-pow((screen.x - 0.5) / (0.035 + below * 0.22), 2.0));
+    float glint = smoothstep(0.62, 0.8, small * 0.65 + wave * 0.45) * path * exp(-below * 4.0);
+    color += mix(vec3(1.0, 0.55, 0.18), vec3(0.5, 0.42, 0.32), uMorning) * glint * (0.75 + uBeat * 0.9);
     gl_FragColor = vec4(color, 1.0);
+  }
+`;
+
+// Tiny glowing sparks
+export const sparkVertex = /* glsl */ `
+  attribute vec3 move;
+  attribute vec2 life;
+  uniform float uTime;
+  uniform vec2 uPixels;
+  varying float vLight;
+  void main() {
+    float age = uTime - life.x;
+    if (life.y > 10.0) age = mod(age, life.y);
+    float t = age / life.y;
+    vec3 place = position + move * age;
+    place.x += sin(age * 1.3 + position.z) * 0.8;
+    vLight = step(0.0, t) * step(t, 1.0) * smoothstep(0.0, 0.08, t) * (1.0 - t);
+    vec4 view = modelViewMatrix * vec4(place, 1.0);
+    gl_Position = projectionMatrix * view;
+    gl_PointSize = clamp(uPixels.y * 0.16 / -view.z, 1.5, uPixels.y * 0.011);
+  }
+`;
+
+export const sparkFragment = /* glsl */ `
+  varying float vLight;
+  uniform float uMorning;
+  void main() {
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    float glow = exp(-d * d * 4.5) - 0.011;
+    gl_FragColor = vec4(vec3(1.0, 0.68, 0.28) * glow * vLight * (1.0 - uMorning * 0.75), 1.0);
   }
 `;
 

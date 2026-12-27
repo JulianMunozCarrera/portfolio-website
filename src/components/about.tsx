@@ -1,5 +1,7 @@
 import { StrumDemo } from "./demos/strum";
-import { bands, me, method, skills, volunteering, work } from "@/config/portfolio";
+import { Sunset } from "./sunset";
+import { SyntaxFade } from "./syntax";
+import { bands, goal, me, method, school, skills, volunteering, work } from "@/config/portfolio";
 
 export function Method() {
   return (
@@ -7,16 +9,8 @@ export function Method() {
       <h2 id="how-title">{method.title}</h2>
       <div className="how-text">
         <p>{method.text}</p>
-        <p>{method.ask}</p>
       </div>
-      <div className="questions">
-        {method.questions.map(({ q, a }) => (
-          <details key={q} name="why">
-            <summary>{q}</summary>
-            <p>{a}</p>
-          </details>
-        ))}
-      </div>
+      <SyntaxFade />
     </section>
   );
 }
@@ -24,7 +18,7 @@ export function Method() {
 export function Music() {
   return (
     <section id="music" className="music" aria-labelledby="music-title">
-      <h2 id="music-title">I am usually holding a guitar</h2>
+      <h2 id="music-title">I play in two bands</h2>
       <StrumDemo />
       <ul>
         {bands.map((band) => (
@@ -43,7 +37,8 @@ export function Music() {
 export function Work() {
   return (
     <section id="work" className="work" aria-labelledby="work-title">
-      <h2 id="work-title">Where I have worked</h2>
+      <h2 id="work-title">{goal.title}</h2>
+      <p className="goal">{goal.text}</p>
       <ol>
         {work.map((job) => (
           <li key={job.place}>
@@ -52,7 +47,7 @@ export function Work() {
               <p>{job.role}</p>
             </div>
             <p className="when">{job.when}</p>
-            <p>{job.text}</p>
+            {job.text && <p>{job.text}</p>}
           </li>
         ))}
       </ol>
@@ -69,6 +64,15 @@ export function Work() {
           </dl>
         </div>
         <div>
+          <h2>School</h2>
+          <dl className="school">
+            {school.map((s) => (
+              <div key={s.name}>
+                <dt>{s.name}</dt>
+                <dd>{s.list}</dd>
+              </div>
+            ))}
+          </dl>
           <h2>Where I help out</h2>
           <dl>
             {volunteering.map((v) => (
@@ -87,14 +91,19 @@ export function Work() {
 export function Contact() {
   return (
     <footer id="contact" className="contact">
-      <h2>I want to make a real difference. Let&rsquo;s talk.</h2>
-      <p>I am looking for a software or machine learning internship for summer 2027. I am based in Ottawa.</p>
+      <h2>I am free for summer 2027</h2>
+      <p>I am looking for a software or machine learning internship. I live in Ottawa, and email is the best way to reach me.</p>
       <a className="email" href={`mailto:${me.email}`}>{me.email}</a>
       <ul className="find-me">
         <li><a href={me.linkedin}><span>LinkedIn</span> julianmunozcarrera</a></li>
         <li><a href={me.github}><span>GitHub</span> JulianMunozCarrera</a></li>
       </ul>
-      <p><a href="#top">Back to the strings</a></p>
+      <p><a href="#top">Back to the top</a></p>
+      <p className="credit">
+        The music is the prelude from Bach&rsquo;s first Cello Suite, arranged for guitar and played by the computer with{" "}
+        <a href="https://github.com/nbrosowsky/tonejs-instruments">recorded guitar notes</a> (CC BY 3.0).
+      </p>
+      <Sunset />
     </footer>
   );
 }

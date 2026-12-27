@@ -44,7 +44,7 @@ export function EnergyDemo() {
         </div>
         <button type="button" className="button" onClick={() => setOpen(!open)}>{open ? "Hide what happened" : "Show what happened"}</button>
       </div>
-      <p aria-live="polite">{open ? info.note : "The band is the model's range for each hour, in gigawatts. Would you trust it?"}</p>
+      <p aria-live="polite">{open ? info.note : "The band is the model's range for each hour, in gigawatts."}</p>
     </div>
   );
 }

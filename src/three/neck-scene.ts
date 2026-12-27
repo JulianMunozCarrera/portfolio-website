@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { passUv, skyFragment, stringFragment, stringVertex, waterFragment, woodFragment, woodVertex } from "./shaders";
+import { passUv, skyFragment, sparkFragment, sparkVertex, stringFragment, stringVertex, waterFragment, woodFragment, woodVertex } from "./shaders";
 
 export const STRINGS = 6;
 const NECK_WIDTH = 15;
@@ -20,7 +20,8 @@ export interface NeckScene {
   leave(): void;
   tap(x: number, y: number): void;
   pluck(string: number, z?: number): void;
-  press(string: number, fret: number): void;
+  // Moves a string gently without playing it
+  sway(string: number): void;
   setRunning(running: boolean): void;
   resize(): void;
   dispose(): void;
@@ -31,7 +32,7 @@ interface Options {
   name: string;
   font: string;
   still: boolean;
-  onPluck(string: number, fret: number): void;
+  onPluck(string: number): void;
 }
 
 // Small random maker so the mountains look the same every time
@@ -75,12 +76,17 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
   const time = { value: 0 };
   const morning = { value: 0 };
   const sunY = { value: 0 };
+  const dusk = { value: 0 };
+  const pixels = { value: new THREE.Vector2(1, 1) };
+  const horizon = { value: 0.55 };
+  // A small copy of the sky, used as the reflection in the water
+  const mirror = keep(new THREE.WebGLRenderTarget(4, 4));
   // Jumps up on each note, then fades
   const beat = { value: 0 };
 
   // Sky
   const skyMaterial = keep(
-    new THREE.ShaderMaterial({ vertexShader: passUv, fragmentShader: skyFragment, uniforms: { uTime: time, uMorning: morning, uSunY: sunY, uBeat: beat }, depthWrite: false }),
+    new THREE.ShaderMaterial({ vertexShader: passUv, fragmentShader: skyFragment, uniforms: { uTime: time, uMorning: morning, uSunY: sunY, uDusk: dusk, uBeat: beat }, depthWrite: false }),
   );
   const sky = new THREE.Mesh(keep(new THREE.PlaneGeometry(16000, 8000)), skyMaterial);
   sky.renderOrder = -3;
@@ -110,7 +116,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
   // Water and the wooden neck
   const water = new THREE.Mesh(
     keep(new THREE.PlaneGeometry(14000, 8000)),
-    keep(new THREE.ShaderMaterial({ vertexShader: woodVertex, fragmentShader: waterFragment, uniforms: { uTime: time, uMorning: morning, uBeat: beat } })),
+    keep(new THREE.ShaderMaterial({ vertexShader: woodVertex, fragmentShader: waterFragment, uniforms: { uTime: time, uMorning: morning, uBeat: beat, uMirror: { value: mirror.texture }, uPixels: pixels, uHorizon: horizon } })),
   );
   water.rotation.x = -Math.PI / 2;
   water.position.set(0, -45, -3900);
@@ -180,10 +186,61 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
     return { x, uniforms };
   });
 
+  // Sparks: they float over the neck, and fly off a string when it is played
+  const SPARKS = 420;
+  const DRIFTING = 110;
+  const sparkPlace = new Float32Array(SPARKS * 3);
+  const sparkMove = new Float32Array(SPARKS * 3);
+  const sparkLife = new Float32Array(SPARKS * 2);
+  const chance = random(97);
+  for (let i = 0; i < SPARKS; i++) {
+    const drifts = i < DRIFTING;
+    sparkPlace.set([(chance() - 0.5) * 90, chance() * 4 - 6, -chance() * 1000], i * 3);
+    sparkMove.set([(chance() - 0.5) * 1.6, 1.2 + chance() * 1.8, 0], i * 3);
+    // [born, seconds alive]. Drifting ones start over by themselves.
+    sparkLife.set(drifts ? [-chance() * 14, 14] : [-99, 1], i * 2);
+  }
+  const sparkGeometry = keep(new THREE.BufferGeometry());
+  sparkGeometry.setAttribute("position", new THREE.BufferAttribute(sparkPlace, 3));
+  sparkGeometry.setAttribute("move", new THREE.BufferAttribute(sparkMove, 3));
+  sparkGeometry.setAttribute("life", new THREE.BufferAttribute(sparkLife, 2));
+  const sparks = new THREE.Points(
+    sparkGeometry,
+    keep(
+      new THREE.ShaderMaterial({
+        vertexShader: sparkVertex,
+        fragmentShader: sparkFragment,
+        uniforms: { uTime: time, uMorning: morning, uPixels: pixels },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    ),
+  );
+  sparks.frustumCulled = false;
+  sparks.renderOrder = 5;
+  if (!still) scene.add(sparks);
+  let nextSpark = DRIFTING;
+
+  function throwSparks(x: number, z: number) {
+    for (let k = 0; k < 12; k++) {
+      sparkPlace.set([x + (Math.random() - 0.5), 0.9, z + (Math.random() - 0.5) * 16], nextSpark * 3);
+      sparkMove.set([(Math.random() - 0.5) * 7, 4 + Math.random() * 9, -Math.random() * 14], nextSpark * 3);
+      sparkLife.set([time.value, 1.6 + Math.random() * 2.4], nextSpark * 2);
+      nextSpark = nextSpark + 1 < SPARKS ? nextSpark + 1 : DRIFTING;
+    }
+    for (const name of ["position", "move", "life"]) sparkGeometry.attributes[name].needsUpdate = true;
+  }
+
   let progress = 0;
+  // The sunrise when the page opens, 0 to 1
+  let rise = still ? 1 : 0;
   let smooth = 0;
   let lookX = 0;
   let running = false;
+  // Drops the resolution when a computer can not keep up
+  let sharp = 1.75;
+  let slow = 0;
   let frame = 0;
   let last = 0;
   let pointer: { x: number; z: number } | null = null;
@@ -191,6 +248,9 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
   const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.75);
   const hit = new THREE.Vector3();
   const mouse = new THREE.Vector2();
+
+  const far = new Set<THREE.Object3D>([sky, nameCard, ...ranges.map((r) => r.mesh)]);
+  const close = scene.children.filter((thing) => !far.has(thing));
 
   function place() {
     const at = smooth * (STOPS.length - 1);
@@ -204,16 +264,28 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
     sky.position.set(0, 60, z - 4600);
     ranges.forEach((r, k) => (r.mesh.position.z = -3300 + k * 420 + drift));
     nameCard.position.z = -3420 + drift;
-    nameCard.position.y = nameCard.userData.y - smooth * 2600;
+    const up = 1 - (1 - rise) ** 3;
+    nameCard.position.y = nameCard.userData.y - smooth * 2600 - (1 - up) * (nameCard.userData.y + nameCard.scale.y);
     nameMaterial.opacity = Math.max(0, 1 - smooth * 5.5);
     water.position.z = z - 3900;
     morning.value = THREE.MathUtils.smoothstep(smooth, 0.3, 1);
-    sunY.value = 0.03 + smooth * 0.34;
+    dusk.value = THREE.MathUtils.smoothstep(smooth, 0.08, 0.2) * (1 - THREE.MathUtils.smoothstep(smooth, 0.56, 0.7));
+    sunY.value = 0.03 + smooth ** 1.9 * 0.34 - (1 - up) * 0.3;
+    // Where the horizon sits on the screen
+    camera.updateMatrixWorld();
+    hit.set(camera.position.x, camera.position.y, z - 100000).project(camera);
+    horizon.value = hit.y * 0.5 + 0.5;
     ranges.forEach((r, k) => r.material.color.copy(night[k]).lerp(day[k], morning.value));
   }
 
   function draw() {
     place();
+    // First the sky alone, for the reflection. Then everything.
+    for (const thing of close) thing.visible = false;
+    renderer.setRenderTarget(mirror);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    for (const thing of close) thing.visible = true;
     renderer.render(scene, camera);
   }
 
@@ -221,29 +293,41 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
     if (!running) return;
     frame = requestAnimationFrame(loop);
     const step = Math.min(0.05, (now - last) / 1000 || 0.016);
+    slow = step > 0.024 ? slow + step : Math.max(0, slow - step * 2);
+    if (slow > 1.2 && sharp > 0.85) {
+      sharp = Math.max(0.85, Math.min(window.devicePixelRatio, sharp) * 0.75);
+      slow = 0;
+      resize();
+    }
     last = now;
     time.value += step;
     beat.value *= Math.exp(-step * 2.4);
+    rise = Math.min(1, rise + step / 2.8);
     smooth += (progress - smooth) * Math.min(1, step * 6);
     lookX += ((mouse.x || 0) - lookX) * Math.min(1, step * 2.5);
     for (const s of strings) s.uniforms.uAge.value += step;
     draw();
   }
 
-  function pluck(string: number, z = camera.position.z - 38) {
+  function strike(string: number, z: number) {
     const { uniforms } = strings[string];
     uniforms.uPluckZ.value = z;
     uniforms.uAge.value = 0;
     uniforms.uShake.value = still ? 0 : 1;
     if (!still) beat.value = Math.min(1, beat.value + 0.4);
-    // A finger between two frets plays the higher one
-    let fret = 0;
-    while (fret < 19 && fretAt(fret) < -z) fret++;
-    onPluck(string, fret);
+    if (!still) throwSparks(strings[string].x, z);
   }
 
-  function press(string: number, fret: number) {
-    pluck(string, fret === 0 ? 0 : -(fretAt(fret) + fretAt(fret - 1)) / 2);
+  function pluck(string: number, z = camera.position.z - 38) {
+    strike(string, z);
+    onPluck(string);
+  }
+
+  function sway(string: number) {
+    const { uniforms } = strings[string];
+    uniforms.uPluckZ.value = camera.position.z - 60;
+    uniforms.uAge.value = 0;
+    uniforms.uShake.value = still ? 0 : 0.7;
   }
 
   function find(x: number, y: number) {
@@ -284,8 +368,10 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
 
   function resize() {
     const { clientWidth, clientHeight } = canvas;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, sharp));
     renderer.setSize(clientWidth, clientHeight, false);
+    renderer.getDrawingBufferSize(pixels.value);
+    mirror.setSize(Math.ceil(pixels.value.x / 2), Math.ceil(pixels.value.y / 2));
     camera.aspect = clientWidth / clientHeight;
     camera.fov = camera.aspect < 0.8 ? 62 : 50;
     camera.updateProjectionMatrix();
@@ -324,7 +410,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
       mouse.x = 0;
     },
     pluck,
-    press,
+    sway,
     setRunning(next) {
       if (next === running || still) return;
       running = next;

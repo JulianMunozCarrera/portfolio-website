@@ -1,21 +1,8 @@
-# Portfolio website
+# My portfolio website
 
-My personal site. The opening scene is a guitar neck running into a sunrise, and you can play the strings. Every project below it has a small demo that runs on the page.
+My personal site. It opens with a guitar neck you can play, and most of my projects have a small demo you can try right on the page.
 
-![The opening scene](docs/home.png)
-
-## What is in it
-
-- **The guitar neck.** Three.js scene with real fret spacing. Scrolling moves down the neck through my story. The sound is made in the browser with the Karplus-Strong algorithm, so there are no guitar samples.
-- **Rubato.** The same guitar track with and without the AI band, switched while it plays.
-- **Wheels In.** The real emergency planner from the repo, running in the page.
-- **Ghost XI.** Two real goals with the ghosts the model predicted.
-- **Ontario energy.** Three real days from the 2025 test.
-- **The rest.** A Stroop test, a signal averaging slider, a report comparison and a class imbalance demo.
-
-## How I build
-
-I build with AI and I am open about it. I decide what to make, test it, and can explain how it works.
+![Home page](docs/home.png)
 
 ## Run it
 
@@ -26,23 +13,24 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Then open http://localhost:3000
 
-## Change the text
+## Where things are
 
-Most of the text is in `src/config/portfolio.ts`. Project text is in `src/components/projects.tsx`.
+- `src/config/portfolio.ts`: almost all the text
+- `src/components/projects.tsx`: the projects
+- `src/components/demos`: the small demos
+- `src/three`: the guitar scene
 
-## Put it online
+## Made with
 
-Import the repo on Vercel and set `NEXT_PUBLIC_SITE_URL` to the address of the site. It is used for the share preview.
-
-## Built with
-
-Next.js, React, TypeScript, Three.js and GSAP.
+Next.js, React, TypeScript, Three.js, GSAP
 
 ## Credits
 
 - Claude (Anthropic)
-- Font: Archivo, SIL Open Font License
+- Font: Archivo
 - Goal tracking data: Last Row
 - Electricity data: IESO
+- Music: J. S. Bach, Cello Suite No. 1, Prelude. Score from the Mutopia Project (public domain)
+- Guitar notes: [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) (CC BY 3.0), tuned and trimmed

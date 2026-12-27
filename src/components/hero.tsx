@@ -4,24 +4,15 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { me, story } from "@/config/portfolio";
-import { isSoundOn, playString, soundOff, soundOn, watchSound } from "@/lib/strings";
+import { isWaiting, watchMusic, watchNotes } from "@/lib/music";
+import { loadStrings, playString, soundOn } from "@/lib/strings";
 import type { NeckScene } from "@/three/neck-scene";
-
-// A short tune for the sound button, as [string, fret]
-const TUNE = [
-  [1, 3], [2, 2], [3, 0], [4, 1], [5, 0], [4, 1], [3, 0], [2, 2],
-  [0, 3], [2, 0], [3, 0], [4, 3], [5, 3], [4, 3], [3, 0], [2, 0],
-  [0, 0], [2, 2], [3, 0], [4, 0], [5, 3], [4, 0], [3, 0], [2, 2],
-  [2, 0], [3, 2], [4, 3], [5, 2], [4, 3], [3, 2], [2, 0], [2, 0],
-  [1, 3], [2, 2], [3, 0], [4, 1], [5, 0],
-];
 
 export function Hero() {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<NeckScene | null>(null);
-  const tune = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const sound = useSyncExternalStore(watchSound, isSoundOn, () => false);
+  const waiting = useSyncExternalStore(watchMusic, isWaiting, () => false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -35,10 +26,11 @@ export function Hero() {
       const font = getComputedStyle(document.body).fontFamily.split(",")[0];
       const [{ createNeckScene }] = await Promise.all([import("@/three/neck-scene"), document.fonts.load(`900 100px ${font}`).catch(() => [])]);
       if (gone) return;
-      const neck = createNeckScene({ canvas: view, name: me.name, font, still, onPluck: (s, f) => playString(s, f) });
+      const neck = createNeckScene({ canvas: view, name: me.name, font, still, onPluck: (s) => playString(s, 0) });
       scene.current = neck;
       neck.resize();
       view.dataset.ready = "true";
+      loadStrings().catch(console.error);
 
       gsap.registerPlugin(ScrollTrigger);
       const context = gsap.context(() => {
@@ -63,7 +55,9 @@ export function Hero() {
         });
       }, box);
 
-      const seen = new IntersectionObserver(([entry]) => neck.setRunning(entry.isIntersecting));
+      const seen = new IntersectionObserver(([entry]) => {
+        neck.setRunning(entry.isIntersecting);
+      });
       seen.observe(view);
       const resize = () => neck.resize();
       const keys = (event: KeyboardEvent) => {
@@ -73,9 +67,12 @@ export function Hero() {
       window.addEventListener("resize", resize);
       window.addEventListener("keydown", keys);
       // One strum to show that the strings move
-      const strum = still ? [] : [0, 1, 2, 3, 4, 5].map((s) => setTimeout(() => neck.pluck(s), 700 + s * 90));
+      const strum = still ? [] : [0, 1, 2, 3, 4, 5].map((s) => setTimeout(() => neck.pluck(s), 2300 + s * 90));
+
+      const quiet = watchNotes((string) => neck.sway(string));
 
       cleanup = () => {
+        quiet();
         strum.forEach(clearTimeout);
         window.removeEventListener("resize", resize);
         window.removeEventListener("keydown", keys);
@@ -92,7 +89,6 @@ export function Hero() {
     });
     return () => {
       gone = true;
-      tune.current.forEach(clearTimeout);
       cleanup();
     };
   }, []);
@@ -101,13 +97,6 @@ export function Hero() {
     const box = canvas.current!.getBoundingClientRect();
     return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height] as const;
   };
-
-  async function toggleSound() {
-    tune.current.forEach(clearTimeout);
-    if (sound) return soundOff();
-    await soundOn();
-    tune.current = TUNE.map(([s, fret], i) => setTimeout(() => scene.current?.press(s, fret), i < 32 ? i * 190 : 6080 + (i - 32) * 45));
-  }
 
   return (
     <section className="hero" ref={section} id="top" aria-label="Introduction">
@@ -118,17 +107,15 @@ export function Hero() {
           onPointerMove={(e) => e.pointerType !== "touch" && scene.current?.point(...where(e))}
           onPointerLeave={() => scene.current?.leave()}
           onPointerDown={(e) => {
-            tune.current.forEach(clearTimeout);
-            scene.current?.tap(...where(e));
+            const spot = where(e);
+            void soundOn().then(() => scene.current?.tap(...spot));
           }}
         />
         <h1 className={failed ? "hero-name" : "for-readers"}>{me.name}</h1>
         <div className="hero-intro">
           <p>{me.intro}</p>
-          <button type="button" className="sound" aria-pressed={sound} onClick={toggleSound}>
-            {sound ? "Turn sound off" : "Turn sound on"}
-          </button>
-          <p className="hint">Then run your cursor across the strings, or tap them.</p>
+          <p className="looking">{me.looking}</p>
+          <p className="hint">{waiting ? "Click or tap anywhere for the music. You can play the strings too." : "You can play the strings too."}</p>
         </div>
       </div>
       <ol className="story">

@@ -53,22 +53,33 @@ p { text-wrap: pretty; }
 .nav a { text-decoration: none; padding: 6px 0; }
 .nav a:hover { text-decoration: underline; }
 
+/* Stays in the corner so the music is always one click from off */
+.music-button { position: fixed; right: clamp(12px, 2vw, 28px); bottom: clamp(12px, 2vw, 28px); z-index: 6; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 13px; border: 1px solid rgb(255 233 196 / 0.3); border-radius: 3px; background: var(--night); color: var(--cream); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.music-button:hover { background: #3a1220; }
+.music-button svg { width: 20px; height: 20px; overflow: visible; }
+.music-button path { stroke: currentColor; stroke-width: 1.6; }
+.music-button.on path { stroke: var(--amber); animation: ring 0.14s ease-in-out infinite alternate; }
+.music-button.on path:nth-child(2) { animation-duration: 0.11s; }
+.music-button.on path:nth-child(3) { animation-duration: 0.09s; }
+@keyframes ring { from { transform: translateY(-1px); } to { transform: translateY(1px); } }
+
 /* Opening scene */
 .hero { position: relative; }
 .hero-view { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: linear-gradient(#1a0710, #7a1d1c 45%, #e2591a 60%, #1a0710 62%); }
 .hero-view canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; touch-action: pan-y; }
 .hero-view canvas[data-ready] { opacity: 1; }
 .hero-name { position: absolute; top: 22%; inset-inline: 0; text-align: center; font-size: 11vw; color: var(--cream); }
-.hero-intro { position: absolute; left: var(--side); bottom: clamp(24px, 6vh, 64px); width: min(21rem, calc(100% - 2 * var(--side))); color: var(--cream); pointer-events: none; }
+.hero-intro { isolation: isolate; position: absolute; left: var(--side); bottom: clamp(24px, 6vh, 64px); width: min(21rem, calc(100% - 2 * var(--side))); color: var(--cream); pointer-events: none; }
 .hero-intro > p:first-child { font-size: 1.25rem; line-height: 1.4; font-weight: 500; }
-.sound { pointer-events: auto; margin-top: 18px; min-height: 46px; padding: 0 20px; border: 0; border-radius: 3px; background: var(--amber); color: var(--night); font-weight: 700; cursor: pointer; }
-.sound:hover { background: var(--cream); }
+/* Darker water behind the text so it stays easy to read */
+.hero-intro::before { content: ""; position: absolute; z-index: -1; inset: -90px -110px -100px calc(var(--side) * -1 - 60px); background: radial-gradient(closest-side, rgb(18 5 11 / 0.92) 50%, rgb(18 5 11 / 0)); }
+.hero-intro .looking { margin-top: 12px; font-weight: 700; color: var(--amber); }
 .hint { margin-top: 12px; font-size: 0.9375rem; }
 .story { position: relative; z-index: 2; pointer-events: none; }
 .story li { height: 100vh; height: 100svh; padding: 15vh var(--side) 0; text-align: center; color: var(--cream); }
 .story li:nth-child(n + 3) { color: var(--ink); }
 .story h2 { max-width: 17ch; margin-inline: auto; }
-.story p { max-width: 44ch; margin: 18px auto 0; font-size: 1.1875rem; font-weight: 500; }
+.story p { max-width: 54ch; text-wrap: balance; margin: 18px auto 0; font-size: 1.1875rem; font-weight: 500; }
 
 /* Projects */
 .projects { background: var(--day); }
@@ -92,7 +103,7 @@ p { text-wrap: pretty; }
 .rubato-demo svg { display: block; width: 100%; height: clamp(120px, 20vw, 240px); }
 .rubato-demo rect { fill: #b9563c; }
 .rubato-demo rect.played { fill: var(--amber); }
-.key-change { position: absolute; top: 0; padding-left: 8px; border-left: 2px solid var(--cream); font-size: 0.875rem; height: clamp(120px, 20vw, 240px); }
+.joins { position: absolute; top: 0; padding-left: 8px; border-left: 2px solid var(--cream); font-size: 0.875rem; height: clamp(120px, 20vw, 240px); }
 .rubato .button { background: var(--amber); color: var(--night); min-width: 104px; }
 .rubato .button:hover { background: var(--cream); }
 .rubato .switch { border-color: var(--cream); }
@@ -166,19 +177,26 @@ p { text-wrap: pretty; }
 .averaging-demo label { display: block; margin-top: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .averaging-demo input { display: block; width: 100%; height: 40px; accent-color: var(--ink); cursor: pointer; }
 
+/* Coming next */
+.coming { padding: clamp(72px, 9vw, 130px) var(--side); border-top: 1px solid var(--line); }
+.coming ul { display: grid; gap: 32px clamp(32px, 6vw, 96px); margin-top: clamp(32px, 4vw, 56px); }
+.coming h3 { font-size: 1.5rem; }
+.coming li p { margin-top: 10px; max-width: 46ch; color: var(--soft); }
+
 /* How I build */
 .how { background: var(--amber); color: var(--night); padding: clamp(90px, 12vw, 180px) var(--side); }
 .how h2 { font-size: clamp(2.25rem, 6.6vw, 6.25rem); max-width: 14ch; line-height: 0.98; }
 .how-text { margin-top: clamp(32px, 4vw, 56px); display: grid; gap: 18px; font-size: clamp(1.1875rem, 1.7vw, 1.4375rem); line-height: 1.45; font-weight: 500; }
 .how-text p { max-width: 50ch; }
-.how-text p + p { font-weight: 800; }
-.questions { margin-top: clamp(40px, 5vw, 72px); border-bottom: 2px solid var(--night); }
-.questions details { border-top: 2px solid var(--night); }
-.questions summary { display: flex; justify-content: space-between; gap: 24px; padding: 22px 0; font-size: clamp(1.125rem, 1.9vw, 1.625rem); line-height: 1.3; font-weight: 700; cursor: pointer; list-style: none; }
-.questions summary::-webkit-details-marker { display: none; }
-.questions summary::after { content: "+"; font-weight: 500; line-height: 1; font-size: 1.5em; transition: rotate 0.25s; }
-.questions details[open] summary::after { rotate: 45deg; }
-.questions details p { max-width: 62ch; padding: 0 0 28px; font-size: 1.1875rem; }
+
+/* Code that loses its symbols */
+.syntax-fade { min-width: 0; }
+.syntax-fade pre { margin: 0; font: 600 clamp(0.9375rem, 1.75vw, 1.5rem)/1.75 var(--archivo), sans-serif; }
+.syntax-fade code { display: block; font: inherit; white-space: pre; }
+.syntax-fade span { display: inline-block; white-space: pre; }
+.syntax-fade .syntax { font-weight: 400; }
+.syntax-fade .meaning { font-weight: 850; }
+.plain-words { margin-top: 28px; font-size: clamp(1.1875rem, 1.7vw, 1.4375rem); font-weight: 800; line-height: 1.35; }
 
 /* Music */
 .music { background: linear-gradient(100deg, #1a0710, var(--cherry) 24%, var(--orange) 58%, var(--amber)); color: var(--cream); padding: clamp(90px, 13vw, 190px) var(--side); }
@@ -200,10 +218,13 @@ p { text-wrap: pretty; }
 
 /* Work */
 .work { background: var(--day); padding: clamp(80px, 11vw, 160px) var(--side); }
+.goal { margin-top: 24px; max-width: 58ch; font-size: clamp(1.1875rem, 1.6vw, 1.375rem); line-height: 1.5; }
+.work > h2 { max-width: 17ch; }
+.school { margin-bottom: 56px; }
 .work ol { margin-top: clamp(32px, 5vw, 64px); }
 .work ol li { display: grid; gap: 8px clamp(24px, 4vw, 64px); padding: 28px 0; border-top: 1px solid var(--line); }
 .work ol h3 { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; }
-.work li > p:last-child { max-width: 58ch; }
+.work li > p + p { max-width: 58ch; }
 .when { color: var(--soft); }
 .lists { display: grid; gap: 64px clamp(32px, 6vw, 96px); margin-top: clamp(64px, 9vw, 130px); }
 .lists h2 { font-size: clamp(1.5rem, 2.4vw, 2.125rem); margin-bottom: 26px; }
@@ -214,14 +235,32 @@ p { text-wrap: pretty; }
 .contact { background: var(--night); color: var(--cream); padding: clamp(90px, 13vw, 190px) var(--side) 56px; }
 .contact h2 { max-width: 15ch; }
 .contact > p { margin-top: 22px; max-width: 50ch; }
+.contact > .credit { font-size: 0.875rem; color: #c9a89a; }
 .email { display: inline-block; margin: 36px 0 clamp(48px, 7vw, 96px); font-size: clamp(1.125rem, 3vw, 2.25rem); font-weight: 700; overflow-wrap: anywhere; }
 
 .find-me { margin-bottom: clamp(48px, 7vw, 96px); border-bottom: 1px solid #6b3a3f; }
 .find-me a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; padding: 22px 0; border-top: 1px solid #6b3a3f; text-decoration: none; }
-.find-me span { font-size: clamp(1.75rem, 5vw, 4.25rem); font-stretch: 125%; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.find-me span { transition: font-stretch 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); font-size: clamp(1.75rem, 5vw, 4.25rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+.find-me a span { font-stretch: 100%; }
 .find-me a:hover { color: var(--amber); }
+.find-me a:hover span { font-stretch: 125%; }
+
+/* Sun going down at the end */
+.sunset { margin: clamp(48px, 8vw, 120px) calc(var(--side) * -1) -56px; }
+.sunset svg { display: block; width: 100%; height: clamp(300px, 46vw, 660px); }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .last-sun { animation: sink linear both; animation-timeline: view(); animation-range: entry 45% entry 100%; }
+    .rubato h3 { animation: stretch linear both; animation-timeline: view(); animation-range: entry 0% cover 34%; }
+  }
+}
+@keyframes sink { from { transform: translateY(-150px); } to { transform: translateY(38px); } }
+@keyframes stretch { from { font-stretch: 62%; } to { font-stretch: 125%; } }
 
 @media (min-width: 900px) {
+  .how { display: grid; grid-template-columns: 7fr 5fr; column-gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .how .syntax-fade { grid-column: 2; grid-row: 1 / span 2; }
   .rubato { grid-template-columns: 5fr 7fr; }
   .rubato .project-text { display: contents; }
   .rubato h3 { grid-column: 1 / -1; }
@@ -235,14 +274,17 @@ p { text-wrap: pretty; }
   .tumour, .deal-risk { grid-template-columns: 5fr 7fr; align-items: center; }
   .small-projects { grid-template-columns: 1fr 1fr; }
   .small-projects .project + .project { border-top: 0; border-left: 1px solid var(--line); }
-  .music ul, .lists { grid-template-columns: 1fr 1fr; }
+  .music ul, .lists, .coming ul { grid-template-columns: 1fr 1fr; }
   .work ol li { grid-template-columns: 5fr 2.4fr 6fr; }
 }
 
 @media (max-width: 899px) {
+  .syntax-fade { margin-top: 44px; }
   .music { background: linear-gradient(170deg, #1a0710, var(--cherry) 40%, #8f2417 62%, var(--orange) 76%, var(--amber)); }
   .nav a { font-size: clamp(0.8125rem, 3.9vw, 1rem); }
   .story li { padding-top: 13vh; }
+  .music-button { width: 44px; padding: 0; justify-content: center; }
+  .music-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .hero-intro > p:first-child { font-size: 1.125rem; }
 }
 

@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import data from "@/data/rubato.json";
-
-// The guitar changes key here
-const KEY_CHANGE = 36.8;
+import { holdMusic } from "@/lib/music";
 
 interface Player {
   audio: AudioContext;
@@ -27,6 +25,11 @@ export function RubatoDemo() {
   const player = useRef<Player | null>(null);
 
   useEffect(() => () => void player.current?.audio.close(), []);
+  useEffect(() => {
+    if (state !== "playing" && state !== "loading") return;
+    holdMusic("rubato", true);
+    return () => holdMusic("rubato", false);
+  }, [state]);
 
   useEffect(() => {
     if (state !== "playing") return;
@@ -52,7 +55,7 @@ export function RubatoDemo() {
     setState("loading");
     const audio = new AudioContext();
     try {
-      const [guitar, band] = await Promise.all([load(audio, "/audio/guitar.mp3"), load(audio, "/audio/guitar-and-rubato.mp3")]);
+      const [guitar, band] = await Promise.all([load(audio, "/audio/me-alone.mp3"), load(audio, "/audio/me-and-rubato.mp3")]);
       // Both tracks play together, only one is loud
       const tracks = [guitar, band].map((buffer) => {
         const source = audio.createBufferSource();
@@ -94,21 +97,21 @@ export function RubatoDemo() {
           return <rect key={i} x={i * 4} width="2.4" y={100 - tall / 2} height={tall} className={i < at ? "played" : ""} />;
         })}
       </svg>
-      <span className="key-change" style={{ left: `${(KEY_CHANGE / data.seconds) * 100}%` }}>
-        Key change
+      <span className="joins" style={{ left: `${(data.joins / data.seconds) * 100}%` }}>
+        Rubato joins
       </span>
       <div className="controls">
         <button type="button" className="button" onClick={play} disabled={state === "loading"}>
           {state === "playing" ? "Stop" : state === "loading" ? "Loading" : "Play"}
         </button>
         <div className="switch" role="group" aria-label="What to hear">
-          <button type="button" aria-pressed={!joined} onClick={() => swap(false)}>Guitar alone</button>
-          <button type="button" aria-pressed={joined} onClick={() => swap(true)}>Guitar and Rubato</button>
+          <button type="button" aria-pressed={!joined} onClick={() => swap(false)}>Just me</button>
+          <button type="button" aria-pressed={joined} onClick={() => swap(true)}>Me and Rubato</button>
         </div>
       </div>
       {state === "error" && <p role="alert">The audio did not load. Check your connection and press Play again.</p>}
       <p className="note">
-        The guitar here is computer made. It speeds up from 100 to 118 BPM and changes key halfway, and Rubato has to follow it live.
+        That is me playing, recorded live, and Rubato was never told the chords. Switch while it plays to hear the difference. It was a quick take on my own guitar with low gain, so it can sound a lot better than this.
       </p>
     </div>
   );

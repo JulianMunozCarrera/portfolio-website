@@ -9,6 +9,7 @@ export const me = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   intro:
     "I study computer science at Carleton, I play in two bands, and I want to be a surgeon.",
+  looking: "Looking for a software or machine learning internship for summer 2027.",
 };
 
 // One stop for each fret marker on the guitar neck.
@@ -23,39 +24,37 @@ export const story = [
   },
   {
     title: "Now I build things",
-    text: "A bandmate that listens, an operating room board, a brain scan model I am still training. If I care about something, I end up coding it.",
+    text: "A program that plays drums and bass with me, an operating room board, and a brain scan model I am still training.",
   },
   {
     title: "Next is medicine",
-    text: "I want to be a surgeon who can also build the tools. That is the whole plan, and I am going all in on it.",
+    text: "I want to be a surgeon who can also build the tools.",
   },
 ];
 
 export const method = {
   title: "Syntax is becoming obsolete. Semantics never will.",
   text: "I build with AI, and I am open about it. It types faster than I ever will. My job is to know what to build, why it works and what is wrong with it. I love creating, and this lets me create more.",
-  ask: "So ask me why. Here are four to start.",
-  questions: [
-    {
-      q: "Why does Rubato guess the next chord instead of listening for it?",
-      a: "By the time it has heard a chord, it is already late. Hearing and the sound card take about a quarter of a second. So it compares the last few beats with earlier moments in the jam and plays what usually came next.",
-    },
-    {
-      q: "Why can the energy model only use demand from 48 hours ago?",
-      a: "The forecast is made the morning before. Anything newer does not exist yet for most of the day being predicted. Using it would give a great score and a useless model.",
-    },
-    {
-      q: "What if two people book the same operating room at the same moment?",
-      a: "Only one gets it. The server takes a lock so changes happen one at a time, and PostgreSQL refuses any two cases that overlap in one room, even if my code has a bug.",
-    },
-    {
-      q: "Why not just trust the AI when it quotes a report?",
-      a: "It can make up a quote that sounds right. So plain code looks for the exact words on the page it named. If they are not there, the claim is thrown out.",
-    },
-  ],
+};
+
+export const goal = {
+  title: "What I really want is to build software.",
+  text: "I have worked in IT, research, logistics, tutoring and hospitals, and I learned something from each one. Software is what I keep coming back to on my own time. I am looking for a team I can learn from, or a chance to start in machine learning.",
 };
 
 export const work = [
+  {
+    place: "Teknonics / MathProject Canada",
+    role: "AI Automation Architect",
+    when: "May 2024 to now",
+    text: "Built Copilot Studio agents that track assignments and message parents when a grade drops, plus the Power Platform tools around them.",
+  },
+  {
+    place: "Tutor Doctor",
+    role: "Academic Tutor",
+    when: "April 2025 to now",
+    text: "Tutor students one on one in every subject, mostly math and science.",
+  },
   {
     place: "Brookfield Renewable",
     role: "IT Analyst, End User Services",
@@ -65,14 +64,14 @@ export const work = [
   {
     place: "Linguistic Neurodiversity Lab, Carleton",
     role: "Research Assistant",
-    when: "2026",
-    text: "Cleaned 64 channel EEG recordings in MATLAB for a master's thesis on how the brain handles language, supervised by Dr. Olessia Jouravlev.",
+    when: "2026 to now",
+    text: "Clean 64 channel EEG recordings in MATLAB for a master's thesis on how the brain handles language, supervised by Dr. Olessia Jouravlev.",
   },
   {
-    place: "Teknonics / MathProject Canada",
-    role: "AI Automation Architect",
-    when: "May 2024 to now",
-    text: "Built Copilot Studio agents that track assignments and message parents when a grade drops, plus the Power Platform tools around them.",
+    place: "Commissionaires Ottawa",
+    role: "Logistics Specialist",
+    when: "May 2025 to April 2026",
+    text: "Handled shipping, receiving, invoices, and the uniforms and gear for security staff. Also helped automate parts of the process with Power Platform.",
   },
   {
     place: "Queensway Carleton Hospital",
@@ -82,23 +81,36 @@ export const work = [
   },
 ];
 
-export const skills = [
-  { name: "Languages", list: "Python, TypeScript, JavaScript, Java, SQL, C, C++" },
-  { name: "Machine learning", list: "PyTorch, TensorFlow, scikit-learn, NumPy, pandas, MLflow" },
-  { name: "Web and backend", list: "React, Next.js, Node.js, Fastify, FastAPI, PostgreSQL, Redis, WebSockets" },
-  { name: "Cloud and tools", list: "Azure, Databricks, Docker, Git, Linux, PowerShell, Power Platform, MATLAB" },
+export const school = [
+  { name: "Carleton University", list: "Bachelor of Computer Science, AI and machine learning stream, minor in neuroscience" },
+  { name: "Dean's List", list: "First and second year" },
+  { name: "Languages I speak", list: "English, French, Spanish and a bit of German" },
 ];
 
-// Add the Instagram links here. A band with no link just shows its name.
+export const skills = [
+  { name: "Languages", list: "Python, TypeScript, JavaScript, Java, C, C++, SQL, PowerShell, MATLAB, HTML and CSS" },
+  { name: "Machine learning", list: "PyTorch, TensorFlow, scikit-learn, NumPy, pandas, MLflow, U-Nets, transformers, time series forecasting, model evaluation" },
+  { name: "AI apps", list: "RAG, Azure OpenAI, embeddings, hybrid search, Copilot Studio agents" },
+  { name: "Web", list: "React, Next.js, Node.js, Fastify, FastAPI, WebSockets, Three.js, Streamlit" },
+  { name: "Data", list: "PostgreSQL, Redis, SQL Server, Databricks, Azure AI Search" },
+  { name: "Cloud and tools", list: "Azure, Docker, GitHub Actions, Git, Linux, pytest, Vitest, Power Platform, Intune, Entra ID" },
+  { name: "Signals and imaging", list: "Real time audio, EEG and ERP cleaning in EEGLAB, MRI scans" },
+];
+
 export const bands = [
-  { name: "Same Time Tomorrow", part: "Lead guitar", text: "A bit of everything.", instagram: "" },
-  { name: "Broken Arrow", part: "Bass", text: "The grunge band I started with friends from Carleton. We write our own songs.", instagram: "" },
+  { name: "Same Time Tomorrow", part: "Lead guitar", text: "We play a bit of everything. I play with three uOttawa med students, and our singer went to Carleton.", instagram: "https://www.instagram.com/sametimetomorrow_band/" },
+  { name: "Broken Arrow", part: "Bass", text: "The grunge band I started with friends from Carleton. We write our own songs.", instagram: "https://www.instagram.com/_broken.arrow/" },
 ];
 
 export const volunteering = [
   { place: "Queensway Carleton Hospital", text: "Volunteer" },
   { place: "West Ottawa Soccer Club", text: "Past volunteer" },
   { place: "Kanata dragon boat", text: "Volunteer" },
-  { place: "Kanata Food Cupboard", text: "Fundraising volunteer" },
+  { place: "Kanata Food Cupboard", text: "Fundraising volunteer at the weekly farmers market" },
   { place: "Infectious Diseases Club, Carleton", text: "Co-founder" },
+];
+
+export const coming = [
+  { name: "Rubato, the app", text: "Turning it into something any guitar player can download." },
+  { name: "Brain tumour scores", text: "The first full training run, with real results on patients the model has never seen." },
 ];

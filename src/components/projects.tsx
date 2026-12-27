@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { me } from "@/config/portfolio";
+import { coming, me } from "@/config/portfolio";
 import { AveragingDemo } from "./demos/averaging";
 import { EnergyDemo } from "./demos/energy";
 import { GhostDemo } from "./demos/ghost-xi";
@@ -44,7 +44,7 @@ export function Projects() {
   return (
     <section id="projects" className="projects" aria-labelledby="projects-title">
       <div className="projects-head">
-        <h2 id="projects-title">Everything here works. Try it.</h2>
+        <h2 id="projects-title">Things I built. Try them.</h2>
         <p>These run on this page, with real code or real results from each repo.</p>
       </div>
 
@@ -55,18 +55,18 @@ export function Projects() {
       >
         <p>
           My favourite one, and the one I work on the most. It listens to a guitar, finds the tempo and chords, and plays along live. It has
-          11.6 milliseconds to answer each time, so it can not wait to hear the chord. It has to guess what comes next, like a real bandmate.
+          11.6 milliseconds to answer each time, so it cannot wait to hear the chord. It has to guess what comes next.
         </p>
       </Project>
 
       <Project
         id="wheels-in" name="Wheels In" repo="wheels-in" demo={`${pages}/wheels-in/`} play={<WheelsInDemo />}
-        line="Air traffic control, but for surgery."
+        line="One live schedule for every operating room."
         stack="TypeScript, Next.js, Fastify, PostgreSQL, Redis, WebSockets"
       >
         <p>
-          A live operating room board that never double books a room, even when two people drag into the same slot at the same moment. When an
-          emergency comes in, a planner tries every room and picks the one that hurts everyone else the least.
+          It never double books a room, even when two people drag into the same slot at the same moment. When an
+          emergency comes in, a planner tries every room and picks the one that delays everyone else the least.
         </p>
       </Project>
 
@@ -76,14 +76,14 @@ export function Projects() {
         stack="Python, PyTorch, a 102,082 parameter transformer, JavaScript"
       >
         <p>
-          I am from Ecuador and I love football, so I had to build this. The model watched 23 pro matches and learned where defenders usually
+          I am from Ecuador and I love football, so I wanted to build something for it. The model watched 23 pro matches and learned where defenders usually
           stand. Guessing 5 seconds ahead it misses by 3.5 metres. The best simple rule misses by 8.1.
         </p>
       </Project>
 
       <Project
         id="tumour" name="Brain tumour segmentation" repo="brain-tumor-segmentation" play={<TumourDemo />}
-        line="Finding the 2 percent that matters."
+        line="Finding the 2 percent of a scan that is tumour."
         stack="PyTorch, U-Net, BraTS 2024 MRI scans"
       >
         <p>
@@ -123,6 +123,18 @@ export function Projects() {
           id="erp" name="ERP Simulator" repo="erp-simulator" play={<AveragingDemo />}
           line="How researchers pull a brain signal out of noise." stack="Python, NumPy"
         >{null}</Project>
+      </div>
+
+      <div className="coming">
+        <h2>More coming</h2>
+        <ul>
+          {coming.map((c) => (
+            <li key={c.name}>
+              <h3>{c.name}</h3>
+              <p>{c.text}</p>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

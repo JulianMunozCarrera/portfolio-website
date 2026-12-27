@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { holdMusic } from "@/lib/music";
 import { playString, soundOn } from "@/lib/strings";
 
-// Fret for each string, low to high. null means the string is not played.
+// Barre chords. Fret for each string, low to high. null means the string is not played.
 const CHORDS: { name: string; frets: (number | null)[] }[] = [
-  { name: "Em", frets: [0, 2, 2, 0, 0, 0] },
-  { name: "C", frets: [null, 3, 2, 0, 1, 0] },
-  { name: "G", frets: [3, 2, 0, 0, 0, 3] },
-  { name: "D", frets: [null, null, 0, 2, 3, 2] },
+  { name: "F", frets: [1, 3, 3, 2, 1, 1] },
+  { name: "C", frets: [null, 3, 5, 5, 5, 3] },
+  { name: "Dm", frets: [null, 5, 7, 7, 6, 5] },
+  { name: "B♭", frets: [null, 1, 3, 3, 3, 1] },
 ];
-const FRETS = 5;
+const FRETS = 8;
+const DOTS = [3, 5, 7];
 
 interface Shake { at: number; x: number }
 
@@ -20,7 +22,13 @@ export function StrumDemo() {
   const lastY = useRef<number | null>(null);
   const wake = useRef<(string?: number, x?: number) => void>(() => {});
   const [chord, setChord] = useState(0);
+  const rest = useRef(0);
   const { frets } = CHORDS[chord];
+
+  useEffect(() => () => {
+    clearTimeout(rest.current);
+    holdMusic("strum", false);
+  }, []);
 
   useEffect(() => {
     const view = canvas.current!;
@@ -44,9 +52,16 @@ export function StrumDemo() {
       ctx.fillStyle = "#c98a52";
       for (let f = 1; f <= FRETS; f++) ctx.fillRect((f / FRETS) * neck, 0, 3, height);
       ctx.fillStyle = "rgba(255,233,196,.32)";
-      ctx.beginPath();
-      ctx.arc((2.5 / FRETS) * neck, height / 2, height * 0.045, 0, 7);
-      ctx.fill();
+      for (const f of DOTS) {
+        ctx.beginPath();
+        ctx.arc(((f - 0.5) / FRETS) * neck, height / 2, height * 0.04, 0, 7);
+        ctx.fill();
+      }
+      // One finger flat across the strings
+      const barre = Math.min(...frets.filter((f) => f !== null));
+      const held = frets.findIndex((f) => f !== null);
+      const size = Math.min(15, height * 0.058, (neck / FRETS) * 0.4);
+      const top = ((held + 0.5) / 6) * height - size;
 
       let busy = false;
       // High string on the bottom, like looking down at your own guitar
@@ -73,13 +88,17 @@ export function StrumDemo() {
         }
         ctx.lineTo(width, y);
         ctx.stroke();
-        if (frets[s]) {
+        if (frets[s] !== null && frets[s] !== barre) {
           ctx.fillStyle = "#ffb52e";
           ctx.beginPath();
-          ctx.arc(((frets[s]! - 0.5) / FRETS) * neck, y, Math.min(15, height * 0.058), 0, 7);
+          ctx.arc(((frets[s]! - 0.5) / FRETS) * neck, y, size, 0, 7);
           ctx.fill();
         }
       }
+      ctx.fillStyle = "#ffb52e";
+      ctx.beginPath();
+      ctx.roundRect(((barre - 0.5) / FRETS) * neck - size, top, size * 2, (5.5 / 6) * height + size - top, size);
+      ctx.fill();
       frame = busy ? requestAnimationFrame(draw) : 0;
     }
 
@@ -99,6 +118,10 @@ export function StrumDemo() {
   function hit(string: number, x: number, shape = frets) {
     const fret = shape[string];
     if (fret === null) return;
+    // The background music waits while you play
+    holdMusic("strum", true);
+    clearTimeout(rest.current);
+    rest.current = window.setTimeout(() => holdMusic("strum", false), 5000);
     playString(string, fret, 0.6);
     wake.current(string, x);
   }
@@ -140,7 +163,7 @@ export function StrumDemo() {
             {c.name}
           </button>
         ))}
-        <p>Pick a chord to strum it. Then play the strings yourself.</p>
+        <p>Pick a barre chord to strum it. Then play the strings yourself.</p>
       </div>
     </div>
   );
