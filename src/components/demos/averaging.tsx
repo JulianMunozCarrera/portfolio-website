@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 const POINTS = 300;
 const MOST = 200;
 
-// Same noise every time so the slider feels steady
+// Same noise every time, so only the slider changes the line
 function makeSums() {
   let a = 7;
   const next = () => {

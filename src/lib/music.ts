@@ -1,4 +1,4 @@
-// Bach plays quietly while you read. Cello Suite No. 1, on guitar.
+// Plays Bach quietly in the background
 import bach from "@/data/bach.json";
 
 type Watcher = (string: number) => void;
@@ -15,23 +15,23 @@ let next = 0;
 
 const tellAll = () => listeners.forEach((tell) => tell());
 export const isMusicOn = () => playing;
-// True until the browser lets sound start
+// Is the browser still blocking sound?
 export const isWaiting = () => wanted && blocked;
 export function watchMusic(tell: () => void) {
   listeners.add(tell);
   return () => void listeners.delete(tell);
 }
-// Tells the 3D strings which one to move
+// Tells the 3D guitar which string to move
 export function watchNotes(watcher: Watcher) {
   watchers.add(watcher);
   return () => void watchers.delete(watcher);
 }
 
-// Follows the song and finds the notes that just played
+// Finds the notes that just played
 function follow() {
   frame = requestAnimationFrame(follow);
   const now = song!.currentTime;
-  // The song went back to the start
+  // The song started over
   if (next > 0 && bach.notes[next - 1][0] > now + 1) next = 0;
   while (next < bach.notes.length && bach.notes[next][0] <= now) {
     const [at, string] = bach.notes[next++];
@@ -44,7 +44,7 @@ function update() {
   const play = wanted && holds.size === 0 && !document.hidden;
   if (!play) return song.pause();
   song.play().catch(() => {
-    // Not allowed yet. The next click tries again.
+    // Sound is still blocked, try again on the next click
   });
 }
 
@@ -57,14 +57,14 @@ export function setMusic(play: boolean) {
   tellAll();
 }
 
-// Other sounds on the page can ask for quiet
+// Lets the demos pause the music
 export function holdMusic(who: string, quiet: boolean) {
   if (quiet) holds.add(who);
   else holds.delete(who);
   update();
 }
 
-// Plays right away where the browser allows it. Most wait for the first click, tap or key.
+// Starts the music now, or on the first click
 export function startMusic() {
   try {
     wanted = localStorage.getItem("music") !== "off";
@@ -84,7 +84,7 @@ export function startMusic() {
 
   const events = ["pointerdown", "pointerup", "keydown"] as const;
   const wake = (event: Event) => {
-    // The music button looks after itself
+    // The music button has its own click
     if (event.target instanceof Element && event.target.closest(".music-button")) return;
     if (blocked) update();
   };

@@ -1,18 +1,18 @@
-// All the text on the site lives here. Change it here and the page updates.
+// All the text on the site. Change it here.
 
 export const me = {
   name: "Julian Munoz",
   email: "julianmunozcarrera@yahoo.ca",
   github: "https://github.com/JulianMunozCarrera",
   linkedin: "https://www.linkedin.com/in/julianmunozcarrera",
-  // Used for the share preview. Vercel fills this in by itself.
+  // The site address, filled in by Vercel
   url: process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000",
   intro:
     "I study computer science at Carleton, I play in two bands, and I want to be a surgeon.",
   looking: "Looking for a software or machine learning internship for summer 2027.",
 };
 
-// One stop for each fret marker on the guitar neck.
+// The four parts of the story on the guitar neck
 export const story = [
   {
     title: "I started in neuroscience",
@@ -84,10 +84,12 @@ export const work = [
 export const school = [
   { name: "Carleton University", list: "Bachelor of Computer Science, AI and machine learning stream, minor in neuroscience" },
   { name: "Dean's List", list: "First and second year" },
+  { name: "Courses done", list: "Data structures and algorithms, systems programming in C, web applications, neuropharmacology" },
+  { name: "Winter 2027", list: "Algorithms, operating systems, databases, software engineering, neurodevelopment and mental health" },
   { name: "Languages I speak", list: "English, French, Spanish and a bit of German" },
 ];
 
-// Each language with the places it was really used
+// Each language and where it was used
 export const languages = [
   { name: "Python", used: "Rubato, Ghost XI, brain tumours, Ontario energy risk, Deal Risk Reader" },
   { name: "TypeScript", used: "Wheels In, Deal Risk Reader, this website" },

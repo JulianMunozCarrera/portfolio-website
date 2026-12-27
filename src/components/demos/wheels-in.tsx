@@ -8,7 +8,7 @@ import type { BoardState, Case } from "@/lib/wheels-in/types";
 const NOW = 9 * 60 + 40;
 const OPEN = 7 * 60;
 const CLOSE = 20 * 60;
-// These ids give three different emergencies
+// Three different emergencies to try
 const EMERGENCY_IDS = ["E6", "E11", "E8"];
 
 function morning(): BoardState {

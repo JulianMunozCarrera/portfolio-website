@@ -45,7 +45,7 @@ export function Hero() {
           autoAlpha: 0,
           scrollTrigger: { trigger: box, start: "top top", end: "+=45%", scrub: true },
         });
-        // Each story shows only while it is over the sky
+        // Fade each story in, then out
         gsap.utils.toArray<HTMLElement>(".story li").forEach((stop, i, all) => {
           const text = stop.firstElementChild;
           gsap.fromTo(text, { autoAlpha: 0 }, { autoAlpha: 1, ease: "none", scrollTrigger: { trigger: stop, start: "top 42%", end: "top 14%", scrub: true } });
@@ -66,7 +66,7 @@ export function Hero() {
       };
       window.addEventListener("resize", resize);
       window.addEventListener("keydown", keys);
-      // One strum to show that the strings move
+      // Strum once so people see the strings move
       const strum = still ? [] : [0, 1, 2, 3, 4, 5].map((s) => setTimeout(() => neck.pluck(s), 2300 + s * 90));
 
       const quiet = watchNotes((string) => neck.sway(string));

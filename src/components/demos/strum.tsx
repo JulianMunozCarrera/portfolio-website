@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { holdMusic } from "@/lib/music";
 import { playString, soundOn } from "@/lib/strings";
 
-// Barre chords. Fret for each string, low to high. null means the string is not played.
+// Which fret to press on each string, low to high (null = not played)
 const CHORDS: { name: string; frets: (number | null)[] }[] = [
   { name: "F", frets: [1, 3, 3, 2, 1, 1] },
   { name: "C", frets: [null, 3, 5, 5, 5, 3] },
@@ -57,14 +57,14 @@ export function StrumDemo() {
         ctx.arc(((f - 0.5) / FRETS) * neck, height / 2, height * 0.04, 0, 7);
         ctx.fill();
       }
-      // One finger flat across the strings
+      // The finger that covers many strings
       const barre = Math.min(...frets.filter((f) => f !== null));
       const held = frets.findIndex((f) => f !== null);
       const size = Math.min(15, height * 0.058, (neck / FRETS) * 0.4);
       const top = ((held + 0.5) / 6) * height - size;
 
       let busy = false;
-      // High string on the bottom, like looking down at your own guitar
+      // Thick string on top, like looking down at a guitar
       for (let s = 0; s < 6; s++) {
         const y = ((s + 0.5) / 6) * height;
         const { at, x } = shakes.current[s];
@@ -118,7 +118,7 @@ export function StrumDemo() {
   function hit(string: number, x: number, shape = frets) {
     const fret = shape[string];
     if (fret === null) return;
-    // The background music waits while you play
+    // Pause Bach while someone plays
     holdMusic("strum", true);
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => holdMusic("strum", false), 5000);

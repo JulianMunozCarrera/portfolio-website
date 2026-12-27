@@ -1,4 +1,4 @@
-/* Colours come from a sunburst guitar: dark edge, cherry, orange, amber */
+/* The site colours, taken from a sunburst guitar */
 :root {
   --night: #1a0710;
   --cherry: #6e1418;
@@ -53,7 +53,7 @@ p { text-wrap: pretty; }
 .nav a { text-decoration: none; padding: 6px 0; }
 .nav a:hover { text-decoration: underline; }
 
-/* Stays in the corner so the music is always one click from off */
+/* Music button */
 .music-button { position: fixed; right: clamp(12px, 2vw, 28px); bottom: clamp(12px, 2vw, 28px); z-index: 6; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 13px; border: 1px solid rgb(255 233 196 / 0.3); border-radius: 3px; background: var(--night); color: var(--cream); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
 .music-button:hover { background: #3a1220; }
 .music-button svg { width: 20px; height: 20px; overflow: visible; }
@@ -71,7 +71,7 @@ p { text-wrap: pretty; }
 .hero-name { position: absolute; top: 22%; inset-inline: 0; text-align: center; font-size: 11vw; color: var(--cream); }
 .hero-intro { isolation: isolate; position: absolute; left: var(--side); bottom: clamp(24px, 6vh, 64px); width: min(21rem, calc(100% - 2 * var(--side))); color: var(--cream); pointer-events: none; }
 .hero-intro > p:first-child { font-size: 1.25rem; line-height: 1.4; font-weight: 500; }
-/* Darker water behind the text so it stays easy to read */
+/* Dark patch behind the text so it is easy to read */
 .hero-intro::before { content: ""; position: absolute; z-index: -1; inset: -90px -110px -100px calc(var(--side) * -1 - 60px); background: radial-gradient(closest-side, rgb(18 5 11 / 0.92) 50%, rgb(18 5 11 / 0)); }
 .hero-intro .looking { margin-top: 12px; font-weight: 700; color: var(--amber); }
 .hint { margin-top: 12px; font-size: 0.9375rem; }
@@ -176,7 +176,7 @@ p { text-wrap: pretty; }
 .redline-demo ins { color: #1c46ad; text-underline-offset: 0.2em; }
 .redline-demo ins::before { content: " "; }
 
-/* Two small ones */
+/* Small projects */
 .small-projects { display: grid; border-top: 1px solid var(--line); }
 .small-projects .project { align-content: start; }
 .small-projects .project h3 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
@@ -186,7 +186,7 @@ p { text-wrap: pretty; }
 .averaging-demo label { display: block; margin-top: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .averaging-demo input { display: block; width: 100%; height: 40px; accent-color: var(--ink); cursor: pointer; }
 
-/* Coming next */
+/* More coming */
 .coming { padding: clamp(72px, 9vw, 130px) var(--side); border-top: 1px solid var(--line); }
 .coming ul { display: grid; gap: 32px clamp(32px, 6vw, 96px); margin-top: clamp(32px, 4vw, 56px); }
 .coming h3 { font-size: 1.5rem; }
@@ -198,7 +198,7 @@ p { text-wrap: pretty; }
 .how-text { margin-top: clamp(32px, 4vw, 56px); display: grid; gap: 18px; font-size: clamp(1.1875rem, 1.7vw, 1.4375rem); line-height: 1.45; font-weight: 500; }
 .how-text p { max-width: 50ch; }
 
-/* Code that loses its symbols */
+/* Falling code symbols */
 .syntax-fade { min-width: 0; }
 .syntax-fade pre { margin: 0; font: 600 clamp(0.9375rem, 1.75vw, 1.5rem)/1.75 var(--archivo), sans-serif; }
 .syntax-fade code { display: block; font: inherit; white-space: pre; }
@@ -260,7 +260,7 @@ p { text-wrap: pretty; }
 .find-me a:hover { color: var(--amber); }
 .find-me a:hover span { font-stretch: 125%; }
 
-/* Sun going down at the end */
+/* Sunset */
 .sunset { margin: clamp(48px, 8vw, 120px) calc(var(--side) * -1) -56px; }
 .sunset svg { display: block; width: 100%; height: clamp(300px, 46vw, 660px); }
 

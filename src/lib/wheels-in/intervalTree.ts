@@ -1,10 +1,4 @@
-// An interval tree. It answers one question fast:
-// "which cases touch this slice of time?"
-//
-// It is a treap. That is a search tree that keeps itself balanced
-// by giving every node a random looking number (its priority).
-// Every node also remembers the latest end time below it (maxEnd).
-// That lets us skip whole branches that end too early to matter.
+// Quickly finds which surgeries happen at a given time
 
 interface Node {
   id: string;
@@ -16,7 +10,7 @@ interface Node {
   right: Node | null;
 }
 
-// Turn a string into a number. Same string always gives the same number.
+// Turns text into a number, always the same one
 export function hash(text: string): number {
   let h = 2166136261;
   for (let i = 0; i < text.length; i++) {
@@ -26,18 +20,18 @@ export function hash(text: string): number {
   return h >>> 0;
 }
 
-// Fix maxEnd after the children changed.
+// Save the latest end time in this part of the tree
 function update(n: Node): Node {
   n.maxEnd = Math.max(n.end, n.left ? n.left.maxEnd : -Infinity, n.right ? n.right.maxEnd : -Infinity);
   return n;
 }
 
-// Is node a before the key (start, id)?
+// Does this one start earlier?
 function before(a: Node, start: number, id: string): boolean {
   return a.start < start || (a.start === start && a.id < id);
 }
 
-// Cut the tree in two: everything before the key, and everything else.
+// Split the tree into earlier and later
 function split(n: Node | null, start: number, id: string): [Node | null, Node | null] {
   if (!n) return [null, null];
   if (before(n, start, id)) {
@@ -50,7 +44,7 @@ function split(n: Node | null, start: number, id: string): [Node | null, Node | 
   return [a, update(n)];
 }
 
-// Glue two trees together. Everything in a must come before everything in b.
+// Join two trees back together
 function merge(a: Node | null, b: Node | null): Node | null {
   if (!a) return b;
   if (!b) return a;
@@ -64,7 +58,7 @@ function merge(a: Node | null, b: Node | null): Node | null {
 
 export class IntervalTree {
   private root: Node | null = null;
-  // Remember where each id sits so we can remove it later.
+  // Remember each time so it can be removed later
   private where = new Map<string, { start: number; end: number }>();
 
   get size(): number {
@@ -75,7 +69,7 @@ export class IntervalTree {
     return this.where.has(id);
   }
 
-  // Add a block of time. If the id is already here, it is replaced.
+  // Add a surgery, or replace the old one
   insert(id: string, start: number, end: number): void {
     if (this.where.has(id)) this.remove(id);
     const node: Node = { id, start, end, pri: hash(id), maxEnd: end, left: null, right: null };
@@ -84,26 +78,25 @@ export class IntervalTree {
     this.where.set(id, { start, end });
   }
 
-  // Take a block out.
+  // Remove a surgery
   remove(id: string): void {
     const spot = this.where.get(id);
     if (!spot) return;
     const [a, rest] = split(this.root, spot.start, id);
-    // The node we want is now the very first one in rest. Cut it off.
+    // It is now the first one, so cut it off
     const [, b] = split(rest, spot.start, id + '\u0000');
     this.root = merge(a, b);
     this.where.delete(id);
   }
 
-  // Give back every id whose time touches [start, end).
-  // Two blocks that only share an edge do not touch.
+  // Find every surgery between two times
   search(start: number, end: number): string[] {
     const found: string[] = [];
     const walk = (n: Node | null) => {
-      // Nothing down here ends late enough. Skip the whole branch.
+      // Everything here ended already, so skip it
       if (!n || n.maxEnd <= start) return;
       walk(n.left);
-      // This node starts too late, and so does everything to its right.
+      // This one starts too late, and so do the next ones
       if (n.start >= end) return;
       if (n.end > start) found.push(n.id);
       walk(n.right);

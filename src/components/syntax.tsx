@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// ~ marks syntax. The rest is meaning. Short version of the Wheels In planner.
+// The parts after ~ fall away, the rest stays
 const LINES = [
   "~for (const ~room ~of ~rooms~) {",
   "~  const ~cost ~= ~wait ~* 8 + ~delay~;",

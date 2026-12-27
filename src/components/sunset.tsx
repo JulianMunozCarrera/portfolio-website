@@ -1,4 +1,4 @@
-// The last picture on the page: the same neck and mountains, with the sun going down
+// The sunset at the bottom of the page
 const strings = [-5, -3, -1, 1, 3, 5];
 
 export function Sunset() {

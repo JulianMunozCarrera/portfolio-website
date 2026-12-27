@@ -1,26 +1,26 @@
 import * as THREE from "three";
 import { passUv, skyFragment, sparkFragment, sparkVertex, stringFragment, stringVertex, waterFragment, woodFragment, woodVertex } from "./shaders";
 
-export const STRINGS = 6;
+const STRINGS = 6;
 const NECK_WIDTH = 15;
 const NECK_LENGTH = 1500;
 const SCALE = 1000;
 const GAP = 2.3;
 
-// Real fret spacing: each fret is a 12th of the way to the next octave
-export const fretAt = (n: number) => SCALE * (1 - 2 ** (-n / 12));
+// Spaces the frets like a real guitar
+const fretAt = (n: number) => SCALE * (1 - 2 ** (-n / 12));
 
-// Camera stops: start of the neck, then the 3rd, 5th, 7th and 12th fret
+// Where the camera stops along the neck
 const STOPS = [-34, fretAt(3) - 60, fretAt(5) - 60, fretAt(7) - 60, fretAt(12) - 70];
 
 export interface NeckScene {
-  // progress goes from 0 to 1 down the neck
+  // How far down the neck, from 0 to 1
   setProgress(progress: number): void;
   point(x: number, y: number): void;
   leave(): void;
   tap(x: number, y: number): void;
   pluck(string: number, z?: number): void;
-  // Moves a string gently without playing it
+  // Moves a string without any sound
   sway(string: number): void;
   setRunning(running: boolean): void;
   resize(): void;
@@ -35,7 +35,7 @@ interface Options {
   onPluck(string: number): void;
 }
 
-// Small random maker so the mountains look the same every time
+// Same random numbers every time, so the mountains never change
 function random(seed: number) {
   let a = seed;
   return () => {
@@ -54,7 +54,7 @@ function mountainShape(seed: number, height: number, width: number) {
     const t = i / steps;
     let y = 0;
     for (const w of waves) y += Math.abs(Math.sin(t * w.f * 6.28 + w.p)) * w.a;
-    // Lower in the middle so the sun can be seen
+    // Lower in the middle to leave space for the sun
     const valley = 0.32 + 0.68 * Math.min(1, Math.abs(t - 0.5) * 3.4);
     shape.lineTo((t - 0.5) * width, y * height * valley * 0.5 + next() * height * 0.018);
   }
@@ -79,12 +79,12 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
   const dusk = { value: 0 };
   const pixels = { value: new THREE.Vector2(1, 1) };
   const horizon = { value: 0.55 };
-  // A small copy of the sky, used as the reflection in the water
+  // A copy of the sky for the water to reflect
   const mirror = keep(new THREE.WebGLRenderTarget(4, 4));
-  // Jumps up on each note, then fades
+  // Lights up on each note, then fades
   const beat = { value: 0 };
 
-  // Sky
+  // The sky
   const skyMaterial = keep(
     new THREE.ShaderMaterial({ vertexShader: passUv, fragmentShader: skyFragment, uniforms: { uTime: time, uMorning: morning, uSunY: sunY, uDusk: dusk, uBeat: beat }, depthWrite: false }),
   );
@@ -92,7 +92,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
   sky.renderOrder = -3;
   scene.add(sky);
 
-  // The name, drawn on a flat card behind the mountains
+  // The name behind the mountains
   const nameCanvas = document.createElement("canvas");
   const nameTexture = keep(new THREE.CanvasTexture(nameCanvas));
   nameTexture.minFilter = THREE.LinearFilter;
@@ -101,7 +101,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
   nameCard.renderOrder = -2;
   scene.add(nameCard);
 
-  // Mountains, far to near
+  // The mountains, far ones first
   const night = ["#b8391a", "#7a1d1c", "#43101c", "#1d0914"].map((c) => new THREE.Color(c));
   const day = ["#f3b9a0", "#c79aa8", "#8b7fa6", "#544a78"].map((c) => new THREE.Color(c));
   const ranges = [0, 1, 2, 3].map((i) => {
@@ -113,7 +113,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
     return { mesh, material };
   });
 
-  // Water and the wooden neck
+  // The water and the guitar neck
   const water = new THREE.Mesh(
     keep(new THREE.PlaneGeometry(14000, 8000)),
     keep(new THREE.ShaderMaterial({ vertexShader: woodVertex, fragmentShader: waterFragment, uniforms: { uTime: time, uMorning: morning, uBeat: beat, uMirror: { value: mirror.texture }, uPixels: pixels, uHorizon: horizon } })),
@@ -130,7 +130,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
   wood.position.z = 60 - NECK_LENGTH / 2;
   scene.add(wood);
 
-  // Frets and the dots between them
+  // The frets and dots
   const fretGeometry = keep(new THREE.BoxGeometry(NECK_WIDTH, 0.22, 0.7));
   const fretMaterial = keep(new THREE.MeshBasicMaterial({ color: "#c98a52" }));
   const nutMaterial = keep(new THREE.MeshBasicMaterial({ color: "#efe2cf" }));
@@ -153,7 +153,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
     }
   }
 
-  // Strings
+  // The six strings
   const segments = 700;
   const strings = Array.from({ length: STRINGS }, (_, i) => {
     const x = (i - (STRINGS - 1) / 2) * GAP;
@@ -186,7 +186,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
     return { x, uniforms };
   });
 
-  // Sparks: they float over the neck, and fly off a string when it is played
+  // The sparks
   const SPARKS = 420;
   const DRIFTING = 110;
   const sparkPlace = new Float32Array(SPARKS * 3);
@@ -197,7 +197,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
     const drifts = i < DRIFTING;
     sparkPlace.set([(chance() - 0.5) * 90, chance() * 4 - 6, -chance() * 1000], i * 3);
     sparkMove.set([(chance() - 0.5) * 1.6, 1.2 + chance() * 1.8, 0], i * 3);
-    // [born, seconds alive]. Drifting ones start over by themselves.
+    // When each spark starts and how long it lasts
     sparkLife.set(drifts ? [-chance() * 14, 14] : [-99, 1], i * 2);
   }
   const sparkGeometry = keep(new THREE.BufferGeometry());
@@ -233,12 +233,12 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
   }
 
   let progress = 0;
-  // The sunrise when the page opens, 0 to 1
+  // The sunrise at the start, from 0 to 1
   let rise = still ? 1 : 0;
   let smooth = 0;
   let lookX = 0;
   let running = false;
-  // Drops the resolution when a computer can not keep up
+  // Lower the quality on slow computers
   let sharp = 1.75;
   let slow = 0;
   let frame = 0;
@@ -259,7 +259,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
     const tall = camera.aspect < 0.8;
     camera.position.set(lookX * 1.6, tall ? 15 : 11.5, z);
     camera.lookAt(lookX * 0.6, tall ? 13 : 12.5, z - 120);
-    // Far things follow the camera so they stay on the horizon
+    // Keep the sky and mountains far away
     const drift = z * 0.86;
     sky.position.set(0, 60, z - 4600);
     ranges.forEach((r, k) => (r.mesh.position.z = -3300 + k * 420 + drift));
@@ -271,7 +271,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
     morning.value = THREE.MathUtils.smoothstep(smooth, 0.3, 1);
     dusk.value = THREE.MathUtils.smoothstep(smooth, 0.08, 0.2) * (1 - THREE.MathUtils.smoothstep(smooth, 0.56, 0.7));
     sunY.value = 0.03 + smooth ** 1.9 * 0.34 - (1 - up) * 0.3;
-    // Where the horizon sits on the screen
+    // Find the horizon on the screen
     camera.updateMatrixWorld();
     hit.set(camera.position.x, camera.position.y, z - 100000).project(camera);
     horizon.value = hit.y * 0.5 + 0.5;
@@ -280,7 +280,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
 
   function draw() {
     place();
-    // First the sky alone, for the reflection. Then everything.
+    // Draw the reflection first, then everything
     for (const thing of close) thing.visible = false;
     renderer.setRenderTarget(mirror);
     renderer.render(scene, camera);
@@ -357,7 +357,7 @@ export function createNeckScene({ canvas, name, font, still, onPluck }: Options)
     lines.forEach((l, i) => ctx.fillText(l, nameCanvas.width / 2, size * (0.86 + i * 0.9)));
     nameTexture.dispose();
     nameTexture.needsUpdate = true;
-    // Fit the card to the width of the screen
+    // Fit the name to the screen
     const distance = 3420 + camera.position.z * 0.14;
     const visible = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * distance * camera.aspect;
     const width = visible * (tall ? 0.94 : 0.92);

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-// Real sentences from the Loblaw annual reports, found by the project
+// Real sentences from two Loblaw annual reports
 export function RedlineDemo() {
   const [year, setYear] = useState(2024);
   const later = year === 2025;

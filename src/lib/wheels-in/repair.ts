@@ -7,21 +7,7 @@ export interface Move extends Slot {
   from: Slot;
 }
 
-// Something changed and now blocks sit on top of each other.
-// This pushes cases later, one by one, until nothing overlaps.
-//
-// How it works:
-//   1. Put every changed case in a heap, earliest first.
-//   2. Take the earliest one out.
-//   3. If it can move and something earlier is in its way, push it later. Back in the heap.
-//   4. Otherwise it stays. Anything in ITS way gets pushed later. Those go in the heap.
-//   5. Repeat until the heap is empty.
-//
-// Blocks only ever move later, so this always finishes.
-//
-// cases:  the whole board, with the change already made
-// dirty:  ids of the cases that changed
-// pinned: ids that must not move (like an emergency)
+// Moves surgeries later until none of them overlap
 export function repair(cases: Case[], dirty: string[], pinned: Set<string> = new Set()): Move[] {
   const byId = new Map<string, Case>();
   for (const c of cases) if (c.status !== 'cancelled') byId.set(c.id, { ...c });
@@ -29,7 +15,7 @@ export function repair(cases: Case[], dirty: string[], pinned: Set<string> = new
   const before = new Map<string, Slot>();
   for (const c of byId.values()) before.set(c.id, { roomId: c.roomId, start: c.start, end: c.end });
 
-  // A case that already started can not move. Neither can a pinned one.
+  // Surgeries that started or are locked cannot move
   const fixed = (c: Case) => c.status !== 'scheduled' || pinned.has(c.id);
   const comesFirst = (a: Case, b: Case) => a.start < b.start || (a.start === b.start && a.id < b.id);
 
@@ -44,8 +30,7 @@ export function repair(cases: Case[], dirty: string[], pinned: Set<string> = new
     queue(c);
   };
 
-  // Who is too close to this case? Same room needs a cleaning gap.
-  // Same surgeon needs a short break. Gives back id -> gap needed.
+  // Find surgeries that are too close in the same room or with the same surgeon
   const tooClose = (c: Case) => {
     const near = new Map<string, number>();
     for (const id of index.inRoom(c.roomId, c.start - TURNOVER, c.end + TURNOVER, c.id)) near.set(id, TURNOVER);
@@ -65,13 +50,13 @@ export function repair(cases: Case[], dirty: string[], pinned: Set<string> = new
     if (++safety > 50_000) throw new Error('repair did not settle');
     const top = heap.pop()!;
     const c = byId.get(top.id)!;
-    // This heap entry is old. The case moved again since. Skip it.
+    // It moved since then, so skip the old time
     if (c.start !== top.start) continue;
 
     const near = tooClose(c);
 
     if (!fixed(c)) {
-      // Something that can not move, or that comes first, is in my way. I go after it.
+      // If something is in the way, go after it
       let pushTo = c.start;
       for (const [id, gap] of near) {
         const other = byId.get(id)!;
@@ -83,14 +68,14 @@ export function repair(cases: Case[], dirty: string[], pinned: Set<string> = new
       }
     }
 
-    // I am staying here. Everyone in my way moves to after me.
+    // This one stays, so move the others after it
     for (const [id, gap] of near) {
       const other = byId.get(id)!;
       if (!fixed(other)) moveTo(other, c.end + gap);
     }
   }
 
-  // Report only the cases that ended up somewhere new.
+  // List only the surgeries that moved
   const moves: Move[] = [];
   for (const c of byId.values()) {
     const from = before.get(c.id)!;

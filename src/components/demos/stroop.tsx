@@ -14,7 +14,7 @@ interface Answer { match: boolean; right: boolean; ms: number }
 
 function makeTrial(round: number): Trial {
   const ink = Math.floor(Math.random() * 3);
-  // Half the words match their colour
+  // Half the words match their colour, half do not
   return { ink, word: round % 2 ? ink : (ink + 1 + Math.floor(Math.random() * 2)) % 3 };
 }
 

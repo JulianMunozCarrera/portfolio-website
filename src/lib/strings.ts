@@ -1,8 +1,8 @@
-// Real nylon guitar notes, one after the other in a single file.
+// Plays real guitar notes, all saved in one sound file
 
-// Open strings as MIDI notes: E A D G B E
+// The open strings as note numbers: E A D G B E
 const OPEN = [40, 45, 50, 55, 59, 64];
-// The notes in the file, and how long each one gets
+// Every note in the file, each one 2.6 seconds long
 const RECORDED = [40, 41, 43, 45, 46, 48, 50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69];
 const SLOT = 2.6;
 const FIRST = 0.025;
@@ -12,7 +12,7 @@ let output: AudioNode | null = null;
 let notes: AudioBuffer | null = null;
 let file: Promise<ArrayBuffer> | null = null;
 
-// Gets the file early so the first note is not late
+// Load the sounds early so the first note is on time
 export function loadStrings() {
   file ??= fetch("/audio/strings.mp3").then((answer) => {
     if (!answer.ok) throw new Error("The guitar sounds did not load");
@@ -22,7 +22,7 @@ export function loadStrings() {
   return file;
 }
 
-// Fading noise that sounds like a small hall
+// Makes a soft echo, like playing in a small hall
 function makeRoom(audio: AudioContext) {
   const length = Math.round(audio.sampleRate * 1.8);
   const buffer = audio.createBuffer(2, length, audio.sampleRate);
@@ -37,7 +37,7 @@ function makeRoom(audio: AudioContext) {
   return buffer;
 }
 
-// Browsers only let sound start after a click, tap or key
+// Browsers need a click before they allow sound
 export async function soundOn() {
   if (!context) {
     context = new AudioContext();
@@ -50,7 +50,7 @@ export async function soundOn() {
     limiter.connect(room).connect(wet).connect(context.destination);
     output = limiter;
   }
-  // Start first and load after, or some phones stay silent
+  // Start sound before loading, or some phones stay silent
   const ready = context.resume();
   if (!notes) notes = await context.decodeAudioData((await loadStrings()).slice(0));
   await ready;

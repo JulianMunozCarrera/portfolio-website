@@ -56,7 +56,7 @@ export function RubatoDemo() {
     const audio = new AudioContext();
     try {
       const [guitar, band] = await Promise.all([load(audio, "/audio/me-alone.mp3"), load(audio, "/audio/me-and-rubato.mp3")]);
-      // Both tracks play together, only one is loud
+      // Both tracks play at once, but only one can be heard
       const tracks = [guitar, band].map((buffer) => {
         const source = audio.createBufferSource();
         const gain = audio.createGain();

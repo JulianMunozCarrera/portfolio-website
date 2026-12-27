@@ -1,4 +1,4 @@
-// Shader code for the opening scene
+// Colours and movement for the opening scene
 
 const NOISE = /* glsl */ `
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -18,7 +18,7 @@ export const passUv = /* glsl */ `
   }
 `;
 
-// Sky with the colours of a sunburst guitar, brighter as uMorning goes up
+// The sky, which gets brighter as you scroll
 export const skyFragment = /* glsl */ `
   varying vec2 vUv;
   uniform float uMorning;
@@ -32,10 +32,10 @@ export const skyFragment = /* glsl */ `
     float d = length((p - vec2(0.0, uSunY)) * vec2(0.62, 1.0));
     d += (noise(p * vec2(1.4, 7.0) + uTime * 0.02) - 0.5) * 0.07;
 
-    // Keep the sky above the sun dark while light text is over it
+    // Darker behind the text so it is easy to read
     d += uDusk * smoothstep(0.08, 0.32, p.y - uSunY) * 0.7;
 
-    // Each note sends a ring of light out of the sun
+    // A ring of light on each note
     d *= 1.0 - uBeat * 0.16;
     float ring = exp(-pow((d - (1.0 - uBeat) * 1.6) / 0.09, 2.0)) * uBeat;
 
@@ -53,7 +53,7 @@ export const skyFragment = /* glsl */ `
     float sun = smoothstep(0.115 + uBeat * 0.02, 0.108 + uBeat * 0.02, length(p - vec2(0.0, uSunY)));
     color = mix(color, vec3(1.0, 0.95, 0.78), sun);
 
-    // Stars only where the sky is dark
+    // Stars in the dark part of the sky
     vec2 cell = floor(p * 90.0);
     float star = step(0.9975, hash(cell)) * smoothstep(0.9, 1.5, d) * (1.0 - uMorning);
     star *= 0.55 + 0.45 * sin(uTime * 1.5 + hash(cell + 3.0) * 40.0);
@@ -64,7 +64,7 @@ export const skyFragment = /* glsl */ `
   }
 `;
 
-// Dark wood with the sun reflected down the middle
+// The wood of the guitar neck
 export const woodVertex = /* glsl */ `
   varying vec3 vWorld;
   void main() {
@@ -95,7 +95,7 @@ export const woodFragment = /* glsl */ `
   }
 `;
 
-// Water that reflects the sky, the mountains and the name
+// The water and its reflections
 export const waterFragment = /* glsl */ `
   varying vec3 vWorld;
   uniform sampler2D uMirror;
@@ -110,7 +110,7 @@ export const waterFragment = /* glsl */ `
     vec2 screen = gl_FragCoord.xy / uPixels;
     float below = max(0.0, uHorizon - screen.y);
 
-    // Ripples get bigger closer to the camera
+    // Bigger waves up close
     float wave = noise(vec2(vWorld.x * 0.035, vWorld.z * 0.11 + uTime * 0.55));
     float small = noise(vec2(vWorld.x * 0.12, vWorld.z * 0.42 - uTime * 0.9));
     float ripple = (wave - 0.5) * 0.7 + (small - 0.5) * 0.5;
@@ -121,7 +121,7 @@ export const waterFragment = /* glsl */ `
     float shallow = exp(-below * 3.4);
     vec3 color = mix(deep, seen * vec3(0.92, 0.84, 0.88), clamp(shallow * (0.72 + ripple * 0.5), 0.0, 0.9));
 
-    // Broken line of sunlight
+    // Sunlight on the water
     float path = exp(-pow((screen.x - 0.5) / (0.035 + below * 0.22), 2.0));
     float glint = smoothstep(0.62, 0.8, small * 0.65 + wave * 0.45) * path * exp(-below * 4.0);
     color += mix(vec3(1.0, 0.55, 0.18), vec3(0.5, 0.42, 0.32), uMorning) * glint * (0.75 + uBeat * 0.9);
@@ -129,7 +129,7 @@ export const waterFragment = /* glsl */ `
   }
 `;
 
-// Tiny glowing sparks
+// The sparks
 export const sparkVertex = /* glsl */ `
   attribute vec3 move;
   attribute vec2 life;
@@ -159,7 +159,7 @@ export const sparkFragment = /* glsl */ `
   }
 `;
 
-// Each string is a thin ribbon that shakes sideways when played
+// The strings, which shake when played
 export const stringVertex = /* glsl */ `
   attribute float side;
   varying float vGlow;
@@ -175,7 +175,7 @@ export const stringVertex = /* glsl */ `
     float along = world.z - uPluckZ;
     float reach = uAge * 300.0;
 
-    // Two pulses run away from the finger
+    // Two waves move away from the finger
     float pulse = exp(-pow((abs(along) - reach) / 16.0, 2.0)) * exp(-uAge * 0.6);
     float body = exp(-pow(along / 150.0, 2.0)) * exp(-uAge * 1.0);
     float shake = sin(uAge * uSpeed) * body * 0.85 + pulse * 0.6;

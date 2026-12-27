@@ -1,10 +1,9 @@
-// A min heap. You put things in, and it always hands back the smallest one first.
-// We use it to fix the schedule in time order.
+// A list that always gives back the smallest item first
 
 export class MinHeap<T> {
   private items: T[] = [];
 
-  // smaller(a, b) should say true when a comes before b.
+  // Decides which of two items goes first
   constructor(private smaller: (a: T, b: T) => boolean) {}
 
   get size(): number {
@@ -14,7 +13,7 @@ export class MinHeap<T> {
   push(item: T): void {
     const a = this.items;
     a.push(item);
-    // Bubble the new item up until its parent is smaller.
+    // Move the new item up to its place
     let i = a.length - 1;
     while (i > 0) {
       const parent = (i - 1) >> 1;
@@ -30,7 +29,7 @@ export class MinHeap<T> {
     const top = a[0];
     const last = a.pop()!;
     if (a.length > 0) {
-      // Put the last item on top, then sink it down to its place.
+      // Move the last item to the top, then down to its place
       a[0] = last;
       let i = 0;
       for (;;) {

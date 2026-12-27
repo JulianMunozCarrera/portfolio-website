@@ -30,7 +30,7 @@ export function GhostDemo() {
       view.width = width * ratio;
       view.height = height * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      // Show the half with the goal
+      // Zoom in on the half with the goal
       const scale = Math.min(width / 66, height / 72);
       const x = (m: number) => width - (55 - m) * scale;
       const y = (m: number) => height / 2 - m * scale;

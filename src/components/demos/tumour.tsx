@@ -9,7 +9,7 @@ const VIEWS = [
   { id: "model", name: "My model", note: "What my model drew. It had never seen this patient. It missed the thin strip at the top right of the yellow." },
 ];
 
-// Average overlap with the expert on the 35 test scans, from results/metrics_test.md
+// How well the model matched the expert (1 = perfect)
 const SCORES = [
   { name: "Whole tumour", dice: 0.87 },
   { name: "Tumour core", dice: 0.748 },
