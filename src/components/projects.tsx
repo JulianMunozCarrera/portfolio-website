@@ -40,6 +40,22 @@ function Project({ id, name, line, stack, repo, demo, children, play }: ProjectP
 
 const pages = "https://julianmunozcarrera.github.io";
 
+// Also used on its own page
+export function RubatoProject() {
+  return (
+    <Project
+      id="rubato" name="Rubato" repo="Rubato" play={<RubatoDemo />}
+      line="You play guitar. The drums and bass follow you."
+      stack="Python, PyTorch, ONNX Runtime, real time audio, Node.js, PostgreSQL"
+    >
+      <p>
+        My favourite one, and the one I work on the most. It listens to a guitar, finds the tempo and chords, and plays along live. It has
+        11.6 milliseconds to answer each time, so it cannot wait to hear the chord. It has to guess what comes next.
+      </p>
+    </Project>
+  );
+}
+
 export function Projects() {
   return (
     <section id="projects" className="projects" aria-labelledby="projects-title">
@@ -48,16 +64,7 @@ export function Projects() {
         <p>These run on this page, with real code or real results from each repo.</p>
       </div>
 
-      <Project
-        id="rubato" name="Rubato" repo="Rubato" play={<RubatoDemo />}
-        line="You play guitar. The drums and bass follow you."
-        stack="Python, PyTorch, ONNX Runtime, real time audio, Node.js, PostgreSQL"
-      >
-        <p>
-          My favourite one, and the one I work on the most. It listens to a guitar, finds the tempo and chords, and plays along live. It has
-          11.6 milliseconds to answer each time, so it cannot wait to hear the chord. It has to guess what comes next.
-        </p>
-      </Project>
+      <RubatoProject />
 
       <Project
         id="wheels-in" name="Wheels In" repo="wheels-in" demo={`${pages}/wheels-in/`} play={<WheelsInDemo />}

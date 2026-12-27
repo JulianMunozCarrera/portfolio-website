@@ -13,7 +13,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--night);
   color: var(--ink);
@@ -32,6 +32,9 @@ p { text-wrap: pretty; }
 .for-readers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: fixed; left: 12px; top: 12px; z-index: 20; background: var(--amber); color: var(--ink); padding: 10px 16px; }
 .skip:not(:focus) { clip-path: inset(100%); }
+
+/* Menu links glide, but links from other sites jump right away */
+html[data-glide] { scroll-behavior: smooth; }
 
 /* Buttons */
 .button {
@@ -110,6 +113,12 @@ p { text-wrap: pretty; }
 .rubato .switch { border-color: var(--cream); }
 .rubato .switch button[aria-pressed="true"] { background: var(--cream); color: var(--night); }
 .note { margin-top: 16px; font-size: 0.9375rem; max-width: 62ch; }
+
+/* Rubato on its own page */
+.rubato-page { min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; background: var(--cherry); color: var(--cream); }
+.rubato-page h3 { animation: none; }
+.rubato-page .project { align-content: center; }
+.rubato-page .back { padding: 0 var(--side) 40px; }
 
 /* Wheels In */
 .wheels-demo .board { overflow-x: auto; background: #fff; padding: 14px 16px 16px; }
@@ -307,6 +316,6 @@ p { text-wrap: pretty; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html[data-glide] { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

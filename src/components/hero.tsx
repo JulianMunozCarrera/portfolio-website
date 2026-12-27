@@ -20,6 +20,7 @@ export function Hero() {
     const view = canvas.current!;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let gone = false;
+    document.documentElement.dataset.glide = "on";
     let cleanup = () => {};
 
     async function start() {
