@@ -121,7 +121,7 @@ export function Contact() {
       </ul>
       <p><a href="#top">Back to the top</a></p>
       <p className="credit">
-        The music is the prelude from Bach&rsquo;s first Cello Suite, arranged for guitar and played by the computer with{" "}
+        The music is Enter Sandman by Metallica. The strings you can play use{" "}
         <a href="https://github.com/nbrosowsky/tonejs-instruments">recorded guitar notes</a> (CC BY 3.0).
       </p>
       <Sunset />

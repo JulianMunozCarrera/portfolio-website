@@ -1,5 +1,5 @@
-// Plays Bach quietly in the background
-import bach from "@/data/bach.json";
+// Plays the song quietly in the background
+import track from "@/data/song.json";
 
 type Watcher = (string: number) => void;
 const watchers = new Set<Watcher>();
@@ -32,9 +32,9 @@ function follow() {
   frame = requestAnimationFrame(follow);
   const now = song!.currentTime;
   // The song started over
-  if (next > 0 && bach.notes[next - 1][0] > now + 1) next = 0;
-  while (next < bach.notes.length && bach.notes[next][0] <= now) {
-    const [at, string] = bach.notes[next++];
+  if (next > 0 && track.notes[next - 1][0] > now + 1) next = 0;
+  while (next < track.notes.length && track.notes[next][0] <= now) {
+    const [at, string] = track.notes[next++];
     if (now - at < 0.15) watchers.forEach((tell) => tell(string));
   }
 }
@@ -69,7 +69,7 @@ export function startMusic() {
   try {
     wanted = localStorage.getItem("music") !== "off";
   } catch {}
-  song = new Audio("/audio/bach.mp3");
+  song = new Audio("/audio/song.mp3");
   song.loop = true;
   song.preload = wanted ? "auto" : "none";
   const change = () => {

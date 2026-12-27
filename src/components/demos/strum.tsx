@@ -118,7 +118,7 @@ export function StrumDemo() {
   function hit(string: number, x: number, shape = frets) {
     const fret = shape[string];
     if (fret === null) return;
-    // Pause Bach while someone plays
+    // Pause the song while someone plays
     holdMusic("strum", true);
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => holdMusic("strum", false), 5000);
