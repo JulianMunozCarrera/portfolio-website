@@ -1,19 +1,21 @@
-import { Component as HeroSection } from "@/components/ui/horizon-hero-section";
-import { Navbar } from "@/components/navbar";
-import { AboutSection } from "@/components/about-section";
-import { ProjectsSection } from "@/components/projects-section";
-import { SkillsSection } from "@/components/skills-section";
-import { ContactSection } from "@/components/contact-section";
+import { Contact, Method, Music, Work } from "@/components/about";
+import { Hero } from "@/components/hero";
+import { Nav } from "@/components/nav";
+import { Projects } from "@/components/projects";
 
 export default function Home() {
   return (
-    <main className="bg-black">
-      <Navbar />
-      <HeroSection />
-      <AboutSection />
-      <ProjectsSection />
-      <SkillsSection />
-      <ContactSection />
-    </main>
+    <>
+      <a className="skip" href="#projects">Skip to the projects</a>
+      <Nav />
+      <main>
+        <Hero />
+        <Projects />
+        <Method />
+        <Music />
+        <Work />
+      </main>
+      <Contact />
+    </>
   );
 }

@@ -1,33 +1,31 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { me } from "@/config/portfolio";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const archivo = localFont({
+  src: "../fonts/archivo.woff2",
+  weight: "100 900",
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
+  variable: "--archivo",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const description = "Computer science student in Ottawa building machine learning for music, medicine and football. Play the guitar strings, then play with the projects.";
 
 export const metadata: Metadata = {
-  title: "Julian Munoz — Full Stack Developer",
-  description: "Portfolio of Julian Munoz, a full stack developer specializing in React, TypeScript, and Node.js.",
+  metadataBase: new URL(me.url),
+  title: `${me.name}, software and machine learning`,
+  description,
+  openGraph: { title: me.name, description, type: "website", url: "/" },
+  twitter: { card: "summary_large_image" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { themeColor: "#1a0710" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-    >
-      <body className="bg-black overflow-x-hidden">{children}</body>
+    <html lang="en" className={archivo.variable}>
+      <body>{children}</body>
     </html>
   );
 }
