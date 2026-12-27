@@ -1,7 +1,7 @@
 import { StrumDemo } from "./demos/strum";
 import { Sunset } from "./sunset";
 import { SyntaxFade } from "./syntax";
-import { bands, goal, me, method, school, skills, volunteering, work } from "@/config/portfolio";
+import { bands, clubs, goal, languages, me, method, school, skills, volunteering, work } from "@/config/portfolio";
 
 export function Method() {
   return (
@@ -51,11 +51,30 @@ export function Work() {
           </li>
         ))}
       </ol>
+      <div className="skills">
+        <h2>What I use</h2>
+        <dl className="languages">
+          {languages.map((l) => (
+            <div key={l.name}>
+              <dt>{l.name}</dt>
+              <dd>{l.used}</dd>
+            </div>
+          ))}
+        </dl>
+        <dl className="tools">
+          {skills.map((s) => (
+            <div key={s.name}>
+              <dt>{s.name}</dt>
+              <dd>{s.list}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
       <div className="lists">
         <div>
-          <h2>What I use</h2>
+          <h2>School</h2>
           <dl>
-            {skills.map((s) => (
+            {school.map((s) => (
               <div key={s.name}>
                 <dt>{s.name}</dt>
                 <dd>{s.list}</dd>
@@ -64,21 +83,23 @@ export function Work() {
           </dl>
         </div>
         <div>
-          <h2>School</h2>
-          <dl className="school">
-            {school.map((s) => (
-              <div key={s.name}>
-                <dt>{s.name}</dt>
-                <dd>{s.list}</dd>
-              </div>
-            ))}
-          </dl>
-          <h2>Where I help out</h2>
+          <h2>Volunteering</h2>
           <dl>
             {volunteering.map((v) => (
               <div key={v.place}>
                 <dt>{v.place}</dt>
                 <dd>{v.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <h2>Clubs</h2>
+          <dl>
+            {clubs.map((c) => (
+              <div key={c.place}>
+                <dt>{c.place}</dt>
+                <dd>{c.text}</dd>
               </div>
             ))}
           </dl>

@@ -91,6 +91,7 @@ p { text-wrap: pretty; }
 .project h3 { font-size: clamp(1.75rem, 3.4vw, 3rem); }
 .project .line { font-size: clamp(1.1875rem, 1.6vw, 1.4375rem); line-height: 1.35; font-weight: 600; margin-top: 12px; }
 .project-text > p { max-width: 58ch; }
+.keep { white-space: nowrap; }
 .project-text > p + p { margin-top: 16px; }
 .stack { color: var(--soft); font-size: 0.9375rem; }
 .links { display: flex; flex-wrap: wrap; gap: 8px 26px; font-weight: 600; }
@@ -142,13 +143,21 @@ p { text-wrap: pretty; }
 /* Brain tumour */
 .project.tumour { background: var(--ink); color: #efeaf8; border: 0; }
 .tumour .stack { color: #b6abd0; }
-.tumour-demo svg { display: block; width: min(100%, 620px); }
-.tumour-demo circle { fill: #64578a; transition: fill 0.35s; }
-.tumour-demo circle.tumour { fill: var(--amber); }
-.tumour-demo circle.missed { fill: #64578a; stroke: var(--amber); }
-.tumour .button { background: #efeaf8; color: var(--ink); }
-.tumour .button:hover { background: var(--amber); }
-.tumour-demo > p { margin-top: 14px; max-width: 54ch; min-height: 3.2em; }
+.tumour-demo { display: grid; gap: 28px clamp(24px, 3.5vw, 56px); }
+.scan { position: relative; width: min(100%, 400px); }
+.scan img { display: block; width: 100%; height: auto; }
+.scan img + img { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s; }
+.scan img.shown { opacity: 1; }
+.scan-side { min-width: 0; }
+.tumour .switch { border-color: #efeaf8; }
+.tumour .switch button[aria-pressed="true"] { background: #efeaf8; color: var(--ink); }
+.scan-note { margin-top: 16px; min-height: 6em; max-width: 44ch; }
+.scan-side dl { margin-top: 12px; max-width: 360px; }
+.scan-side dl > div { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 8px 0; }
+.scan-side dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.scan-side span { grid-column: 1 / -1; height: 5px; background: #493a6b; }
+.scan-side i { display: block; height: 100%; background: var(--amber); }
+.tumour .note { color: #b6abd0; }
 
 /* Ontario energy */
 .energy-demo svg { display: block; width: 100%; overflow: visible; }
@@ -220,14 +229,20 @@ p { text-wrap: pretty; }
 .work { background: var(--day); padding: clamp(80px, 11vw, 160px) var(--side); }
 .goal { margin-top: 24px; max-width: 58ch; font-size: clamp(1.1875rem, 1.6vw, 1.375rem); line-height: 1.5; }
 .work > h2 { max-width: 17ch; }
-.school { margin-bottom: 56px; }
 .work ol { margin-top: clamp(32px, 5vw, 64px); }
 .work ol li { display: grid; gap: 8px clamp(24px, 4vw, 64px); padding: 28px 0; border-top: 1px solid var(--line); }
 .work ol h3 { font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; }
 .work li > p + p { max-width: 58ch; }
 .when { color: var(--soft); }
 .lists { display: grid; gap: 64px clamp(32px, 6vw, 96px); margin-top: clamp(64px, 9vw, 130px); }
-.lists h2 { font-size: clamp(1.5rem, 2.4vw, 2.125rem); margin-bottom: 26px; }
+.lists h2, .skills h2 { font-size: clamp(1.5rem, 2.4vw, 2.125rem); margin-bottom: 26px; }
+.skills { margin-top: clamp(64px, 9vw, 130px); }
+.languages > div { display: grid; gap: 2px clamp(24px, 4vw, 64px); padding: 14px 0; border-top: 1px solid var(--line); }
+.languages dt { font-size: clamp(1.375rem, 2.3vw, 2rem); line-height: 1.15; font-weight: 800; font-stretch: 118%; letter-spacing: -0.01em; }
+.languages dd { color: var(--soft); }
+.tools { display: grid; gap: 28px clamp(32px, 5vw, 72px); margin-top: clamp(36px, 4.5vw, 64px); }
+.tools dt { font-weight: 700; }
+.tools dd { margin-top: 4px; max-width: 46ch; }
 .lists dl > div { padding: 12px 0; }
 .lists dt { font-weight: 700; }
 
@@ -274,7 +289,10 @@ p { text-wrap: pretty; }
   .tumour, .deal-risk { grid-template-columns: 5fr 7fr; align-items: center; }
   .small-projects { grid-template-columns: 1fr 1fr; }
   .small-projects .project + .project { border-top: 0; border-left: 1px solid var(--line); }
-  .music ul, .lists, .coming ul { grid-template-columns: 1fr 1fr; }
+  .music ul, .coming ul { grid-template-columns: 1fr 1fr; }
+  .lists, .tools { grid-template-columns: repeat(3, 1fr); }
+  .languages { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(32px, 6vw, 96px); }
+  .tumour-demo { grid-template-columns: 1fr 1fr; align-items: center; }
   .work ol li { grid-template-columns: 5fr 2.4fr 6fr; }
 }
 

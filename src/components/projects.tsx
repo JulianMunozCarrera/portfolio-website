@@ -51,7 +51,7 @@ export function Projects() {
       <Project
         id="rubato" name="Rubato" repo="Rubato" play={<RubatoDemo />}
         line="You play guitar. The drums and bass follow you."
-        stack="Python, PyTorch, real time audio"
+        stack="Python, PyTorch, ONNX Runtime, real time audio, Node.js, PostgreSQL"
       >
         <p>
           My favourite one, and the one I work on the most. It listens to a guitar, finds the tempo and chords, and plays along live. It has
@@ -62,7 +62,7 @@ export function Projects() {
       <Project
         id="wheels-in" name="Wheels In" repo="wheels-in" demo={`${pages}/wheels-in/`} play={<WheelsInDemo />}
         line="One live schedule for every operating room."
-        stack="TypeScript, Next.js, Fastify, PostgreSQL, Redis, WebSockets"
+        stack="TypeScript, React, Next.js, Fastify, PostgreSQL, Redis, WebSockets, Docker"
       >
         <p>
           It never double books a room, even when two people drag into the same slot at the same moment. When an
@@ -83,12 +83,12 @@ export function Projects() {
 
       <Project
         id="tumour" name="Brain tumour segmentation" repo="brain-tumor-segmentation" play={<TumourDemo />}
-        line="Finding the 2 percent of a scan that is tumour."
-        stack="PyTorch, U-Net, BraTS 2024 MRI scans"
+        line="It outlines brain tumours on MRI scans."
+        stack="Python, PyTorch, U-Net, ResNet34, NiBabel"
       >
         <p>
-          Code that outlines tumours on MRI scans, so a doctor does not have to trace every slice by hand. The full pipeline is built and
-          tested. The full training run comes next, so there are no scores yet.
+          Doctors often trace tumours by hand, slice by slice. I trained a <span className="keep">U-Net</span> to do it, using 271 scans from 118 patients. I split them by
+          patient, so it was only tested on people it had never seen.
         </p>
       </Project>
 
@@ -106,7 +106,7 @@ export function Projects() {
       <Project
         id="deal-risk" name="Deal Risk Reader" repo="deal-risk-reader" demo={`${pages}/deal-risk-reader/`} play={<RedlineDemo />}
         line="What did the company change in its report since last year?"
-        stack="Python, FastAPI, React, Azure OpenAI, Azure AI Search"
+        stack="TypeScript, React, Python, FastAPI, Azure OpenAI, Azure AI Search"
       >
         <p>
           It lines up two annual reports and shows what is new, gone or reworded, with the page for each one. If the AI quotes something that

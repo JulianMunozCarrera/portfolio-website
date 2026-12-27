@@ -30,6 +30,7 @@ Next.js, React, TypeScript, Three.js, GSAP
 
 - Claude (Anthropic)
 - Font: Archivo
+- Brain scan: BraTS 2024
 - Goal tracking data: Last Row
 - Electricity data: IESO
 - Music: J. S. Bach, Cello Suite No. 1, Prelude. Score from the Mutopia Project (public domain)

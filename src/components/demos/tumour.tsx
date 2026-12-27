@@ -1,43 +1,50 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
-// Dots inside a brain shaped oval, about 2 in 100 marked as tumour
-const COLS = 46;
-const ROWS = 34;
-const dots: { x: number; y: number; tumour: boolean }[] = [];
-for (let r = 0; r < ROWS; r++) {
-  for (let c = 0; c < COLS; c++) {
-    const x = (c + 0.5) / COLS - 0.5;
-    const y = (r + 0.5) / ROWS - 0.5;
-    const edge = 0.47 + 0.012 * Math.sin(Math.atan2(y, x) * 9);
-    const notch = Math.abs(x) < 0.012 && Math.abs(y) > 0.36;
-    if (Math.hypot(x, y) > edge || notch) continue;
-    dots.push({ x: c * 10 + 5, y: r * 10 + 5, tumour: Math.hypot((x - 0.19) * 1.1, y + 0.13) < 0.074 });
-  }
-}
-const sick = dots.filter((d) => d.tumour).length;
-const share = Math.round((sick / dots.length) * 100);
+const VIEWS = [
+  { id: "scan", name: "The scan", note: "One slice of a real MRI. The bright spots are where the tumour is." },
+  { id: "expert", name: "The expert", note: "What a medical expert drew. Yellow is active tumour, purple is swelling around it." },
+  { id: "model", name: "My model", note: "What my model drew. It had never seen this patient. It missed the thin strip at the top right of the yellow." },
+];
+
+// Average overlap with the expert on the 35 test scans, from results/metrics_test.md
+const SCORES = [
+  { name: "Whole tumour", dice: 0.87 },
+  { name: "Tumour core", dice: 0.748 },
+  { name: "Active tumour", dice: 0.781 },
+];
 
 export function TumourDemo() {
-  const [lazy, setLazy] = useState(false);
+  const [view, setView] = useState(2);
   return (
     <div className="tumour-demo">
-      <svg viewBox={`0 0 ${COLS * 10} ${ROWS * 10}`} role="img" aria-label={`A grid of ${dots.length} dots shaped like a brain. ${sick} of them are tumour.`}>
-        {dots.map((d) => (
-          <circle key={`${d.x}-${d.y}`} cx={d.x} cy={d.y} r="3.4" className={d.tumour ? (lazy ? "missed" : "tumour") : ""} />
-        ))}
-      </svg>
-      <div className="controls">
-        <button type="button" className="button" aria-pressed={lazy} onClick={() => setLazy(!lazy)}>
-          {lazy ? "Show the tumour again" : "Answer “no tumour” everywhere"}
-        </button>
+      <div className="scan">
+        <Image src="/scans/scan.webp" width={598} height={748} alt={`Brain MRI. ${VIEWS[view].note}`} unoptimized />
+        <Image src="/scans/expert.webp" width={598} height={748} alt="" unoptimized className={view === 1 ? "shown" : ""} />
+        <Image src="/scans/model.webp" width={598} height={748} alt="" unoptimized className={view === 2 ? "shown" : ""} />
       </div>
-      <p aria-live="polite">
-        {lazy
-          ? `That answer is right for ${100 - share}% of the dots and finds nothing. This is why I score the model on overlap and not on accuracy.`
-          : `Only about ${share} in 100 dots are tumour. Real scans look like this too.`}
-      </p>
+      <div className="scan-side">
+        <div className="switch" role="group" aria-label="What to show on the scan">
+          {VIEWS.map((v, i) => (
+            <button key={v.id} type="button" aria-pressed={view === i} onClick={() => setView(i)}>{v.name}</button>
+          ))}
+        </div>
+        <p className="scan-note" aria-live="polite">{VIEWS[view].note}</p>
+        <dl>
+          {SCORES.map((s) => (
+            <div key={s.name}>
+              <dt>{s.name}</dt>
+              <dd>{s.dice.toFixed(2)}</dd>
+              <span aria-hidden="true"><i style={{ width: `${s.dice * 100}%` }} /></span>
+            </div>
+          ))}
+        </dl>
+        <p className="note">
+          Average overlap with the expert on 35 test scans, where 1 is a perfect match. This scan is one of the best ones. Data from BraTS 2024.
+        </p>
+      </div>
     </div>
   );
 }

@@ -5,8 +5,8 @@ export const me = {
   email: "julianmunozcarrera@yahoo.ca",
   github: "https://github.com/JulianMunozCarrera",
   linkedin: "https://www.linkedin.com/in/julianmunozcarrera",
-  // Used for the share preview. Set NEXT_PUBLIC_SITE_URL on Vercel.
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  // Used for the share preview. Vercel fills this in by itself.
+  url: process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000",
   intro:
     "I study computer science at Carleton, I play in two bands, and I want to be a surgeon.",
   looking: "Looking for a software or machine learning internship for summer 2027.",
@@ -24,7 +24,7 @@ export const story = [
   },
   {
     title: "Now I build things",
-    text: "A program that plays drums and bass with me, an operating room board, and a brain scan model I am still training.",
+    text: "A program that plays drums and bass with me, an operating room board, and a model that outlines brain tumours.",
   },
   {
     title: "Next is medicine",
@@ -87,14 +87,28 @@ export const school = [
   { name: "Languages I speak", list: "English, French, Spanish and a bit of German" },
 ];
 
+// Each language with the places it was really used
+export const languages = [
+  { name: "Python", used: "Rubato, Ghost XI, brain tumours, Ontario energy risk, Deal Risk Reader" },
+  { name: "TypeScript", used: "Wheels In, Deal Risk Reader, this website" },
+  { name: "JavaScript", used: "Ghost XI, Rubato's website" },
+  { name: "SQL", used: "Wheels In, Ontario energy risk, Rubato's website" },
+  { name: "C", used: "Systems programming at Carleton" },
+  { name: "MATLAB", used: "EEG recordings at the lab" },
+  { name: "PowerShell", used: "4,000 devices at Brookfield Renewable" },
+  { name: "And also", used: "Java, C++, HTML, CSS, GLSL" },
+];
+
 export const skills = [
-  { name: "Languages", list: "Python, TypeScript, JavaScript, Java, C, C++, SQL, PowerShell, MATLAB, HTML and CSS" },
-  { name: "Machine learning", list: "PyTorch, TensorFlow, scikit-learn, NumPy, pandas, MLflow, U-Nets, transformers, time series forecasting, model evaluation" },
-  { name: "AI apps", list: "RAG, Azure OpenAI, embeddings, hybrid search, Copilot Studio agents" },
-  { name: "Web", list: "React, Next.js, Node.js, Fastify, FastAPI, WebSockets, Three.js, Streamlit" },
-  { name: "Data", list: "PostgreSQL, Redis, SQL Server, Databricks, Azure AI Search" },
-  { name: "Cloud and tools", list: "Azure, Docker, GitHub Actions, Git, Linux, pytest, Vitest, Power Platform, Intune, Entra ID" },
-  { name: "Signals and imaging", list: "Real time audio, EEG and ERP cleaning in EEGLAB, MRI scans" },
+  { name: "Machine learning", list: "PyTorch, TensorFlow, scikit-learn, ONNX Runtime, MLflow, NumPy, pandas, SciPy, Matplotlib" },
+  { name: "Models", list: "U-Nets, CNNs, transformers, transfer learning, Grad-CAM, time series forecasting, model evaluation" },
+  { name: "AI apps", list: "RAG, Azure OpenAI, embeddings, hybrid search, Azure AI Search, Document Intelligence, Copilot Studio" },
+  { name: "Web", list: "React, Next.js, Node.js, Express, Fastify, FastAPI, WebSockets, Three.js, GSAP, Vite, Streamlit" },
+  { name: "Data", list: "PostgreSQL, Redis, SQL Server, Databricks" },
+  { name: "Cloud and shipping", list: "Azure, Docker, GitHub Actions, Git, Linux, Vercel" },
+  { name: "Testing", list: "pytest, Vitest, Ruff, ESLint" },
+  { name: "Signals and imaging", list: "Real time audio, EEG and ERP cleaning in EEGLAB, MRI scans with NiBabel" },
+  { name: "IT", list: "Power Platform, Intune, Entra ID, SCCM" },
 ];
 
 export const bands = [
@@ -105,12 +119,16 @@ export const bands = [
 export const volunteering = [
   { place: "Queensway Carleton Hospital", text: "Volunteer" },
   { place: "West Ottawa Soccer Club", text: "Past volunteer" },
-  { place: "Kanata dragon boat", text: "Volunteer" },
+  { place: "Kanata dragon boat", text: "Past volunteer" },
   { place: "Kanata Food Cupboard", text: "Fundraising volunteer at the weekly farmers market" },
-  { place: "Infectious Diseases Club, Carleton", text: "Co-founder" },
+];
+
+export const clubs = [
+  { place: "Carleton Infectious Diseases Club", text: "Co-founder" },
+  { place: "Carleton Music Club", text: "Member" },
 ];
 
 export const coming = [
   { name: "Rubato, the app", text: "Turning it into something any guitar player can download." },
-  { name: "Brain tumour scores", text: "The first full training run, with real results on patients the model has never seen." },
+  { name: "Brain tumours, round two", text: "Training on the full BraTS 2024 set, and finding out why the worst scans go wrong." },
 ];
